@@ -16,7 +16,7 @@ import {
   parseQueue, enqueue, failureAction, progressStats, progressFromServer, leaderboardModel, createAccountService,
   QUEUE_KEY, HISTORY_KEY, PROFILE_KEY, QUEUE_MAX, LEADERBOARD_SIZE,
 } from '../src/accounts.js';
-import { accountButtonHtml, signInDialogHtml, accountDialogHtml, saveStatusHtml, progressHtml, leaderboardHtml, sparklineSvg, escapeHtml } from '../src/accountview.js';
+import { accountButtonHtml, signInDialogHtml, profileHtml, saveStatusHtml, progressHtml, leaderboardHtml, sparklineSvg, escapeHtml } from '../src/accountview.js';
 import { t, LANGS } from '../src/i18n.js';
 import { summarizeShift } from '../src/shift.js';
 import { scoreGuess } from '../src/triage.js';
@@ -334,7 +334,7 @@ test('app.js saves only unseeded nights, after the shift report is on screen', (
 function supabase({ profile = 'Night Nurse 4821', results = 'ok', progress, board } = {}) {
   const posted = [];
   const routes = [
-    ['GET', /\/rest\/v1\/profiles\?select=display_name&id=eq\./, () => ({ status: 200, body: profile ? [{ display_name: profile }] : [] })],
+    ['GET', /\/rest\/v1\/profiles\?select=display_name[\w,]*&id=eq\./, () => ({ status: 200, body: profile ? [{ display_name: profile, avatar: null, created_at: '2026-11-27T12:00:00Z' }] : [] })],
     ['POST', /\/rest\/v1\/profiles$/, (c) => { profile = c.body.display_name; return { status: 201 }; }],
     ['PATCH', /\/rest\/v1\/profiles\?id=eq\./, (c) => (validateDisplayName(c.body.display_name).ok ? { status: 204 } : { status: 400, body: { code: '23514' } })],
     ['POST', /\/rest\/v1\/results$/, (c) => {
@@ -473,7 +473,7 @@ test('with empty config no account UI renders: every account element in index.ht
   const tags = [...html.matchAll(/<[a-z]+\b[^>]*data-account-feature[^>]*>/g)].map((m) => m[0]);
   assert.ok(tags.length >= 5, 'slot, notice, two nav buttons and the footer line');
   for (const tag of tags) assert.match(tag, /\shidden(\s|>)/, `${tag} must start hidden`);
-  for (const id of ['progress', 'board']) assert.match(html, new RegExp(`<section id="${id}"[^>]*\\shidden>`));
+  for (const id of ['progress', 'board', 'profile']) assert.match(html, new RegExp(`<section id="${id}"[^>]*\\shidden>`));
   assert.match(html, /<dialog id="accountDialog"[^>]*><\/dialog>/, 'the dialog is empty and closed');
   assert.match(html, /<span id="accountSlot"[^>]*><\/span>/, 'no account button in the markup');
   assert.doesNotMatch(html, /(?:src|href)="[^"]*supabase/i, 'index.html loads nothing from Supabase');
@@ -508,7 +508,7 @@ test('leaderboard renders the top 50 and the player\'s own rank outside it, in E
   assert.equal(sb.calls.length, 1);
   assert.equal(sb.calls[0].headers.Authorization, `Bearer ${CONFIG.key}`, 'visible to signed-out players');
   assert.equal(model.top.length, LEADERBOARD_SIZE);
-  assert.deepEqual(model.me, { rank: 73, name: '夜班护士 4821', best: 300, nights: 12, isMe: true });
+  assert.deepEqual(model.me, { rank: 73, name: '夜班护士 4821', avatar: null, best: 300, nights: 12, isMe: true });
   for (const lang of LANGS) {
     const out = leaderboardHtml(trFor(lang), model, { signedIn: true });
     assert.deepEqual(renderedKeys(out), [], `${lang}: untranslated key`);
@@ -584,7 +584,7 @@ test('dialogs, buttons and the save line render in both languages without raw ke
     const parts = [
       accountButtonHtml(tr), accountButtonHtml(tr, { session: true, name: 'A<b>' }), accountButtonHtml(tr, { session: true }),
       signInDialogHtml(tr), signInDialogHtml(tr, { error: true, note: tr('account.deleted') }),
-      accountDialogHtml(tr, { name: 'Night Nurse 1', confirmDelete: true, note: tr('account.nameSaved'), offline: true }), accountDialogHtml(tr, { name: '夜班' }),
+      profileHtml(tr, { signedIn: true, name: 'Night Nurse 1', confirmDelete: true, note: tr('account.nameSaved'), offline: true }), profileHtml(tr, { signedIn: true, name: '夜班' }),
       ...['saving', 'saved', 'queued', 'rejected', 'guest', 'seeded'].map((s) => saveStatusHtml(tr, s)),
     ];
     for (const p of parts) assert.deepEqual(renderedKeys(p), [], `${lang}: ${p.slice(0, 80)}`);
@@ -599,9 +599,9 @@ test('dialogs, buttons and the save line render in both languages without raw ke
     assert.doesNotMatch(accountButtonHtml(tr, { session: true, name: 'A<b>' }), /<b>/);
   }
   assert.equal(saveStatusHtml(trFor('en'), 'unknown'), '');
-  const confirm = accountDialogHtml(trFor('en'), { name: 'x', confirmDelete: true });
+  const confirm = profileHtml(trFor('en'), { signedIn: true, name: 'x', confirmDelete: true });
   assert.match(confirm, /data-account="delete-confirm"/);
-  assert.doesNotMatch(accountDialogHtml(trFor('en'), { name: 'x' }), /delete-confirm/, 'delete needs the confirm step');
+  assert.doesNotMatch(profileHtml(trFor('en'), { signedIn: true, name: 'x' }), /delete-confirm/, 'delete needs the confirm step');
   assert.equal(escapeHtml(`<"'&>`), '&lt;&quot;&#39;&amp;&gt;');
   assert.equal(sparklineSvg(trFor('en'), []), '');
 });
@@ -654,7 +654,7 @@ test('the service worker precaches the account modules and never handles Supabas
   vm.runInContext(read('sw.js'), context);
   const precache = vm.runInContext('PRECACHE_URLS', context);
   for (const f of ['src/config.js', 'src/supabase.js', 'src/accounts.js', 'src/accountview.js']) assert.ok(precache.includes(f), f);
-  assert.equal(vm.runInContext('CACHE_VERSION', context), 'v10');
+  assert.equal(vm.runInContext('CACHE_VERSION', context), 'v11');
   for (const url of [`${SUPABASE_URL}/auth/v1/token?grant_type=pkce`, `${SUPABASE_URL}/rest/v1/results`, `${SUPABASE_URL}/rest/v1/rpc/leaderboard`, `${SUPABASE_URL}/auth/v1/authorize?provider=google`]) {
     for (const method of ['GET', 'POST']) {
       let responded = false;

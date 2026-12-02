@@ -261,6 +261,20 @@ export function createClient({ config, fetch: fetchImpl = globalThis.fetch?.bind
       return res;
     },
 
+    // The signed-in auth user (GET /auth/v1/user): email, provider, user_metadata. Not stored.
+    async authUser() {
+      if (!session) return { ok: false, status: 0, data: null };
+      await this.ensureFresh();
+      return send(`${config.url}/auth/v1/user`);
+    },
+
+    // Update the auth user's metadata (PUT /auth/v1/user with { data }).
+    async updateAuthUser(body) {
+      if (!session) return { ok: false, status: 0, data: null };
+      await this.ensureFresh();
+      return send(`${config.url}/auth/v1/user`, { method: 'PUT', body });
+    },
+
     rpc(name, args = {}) {
       return this.rest(`rpc/${name}`, { method: 'POST', body: args });
     },

@@ -13,7 +13,7 @@
 
 import { NIGHT_SIZE } from './night.js';
 import { MAX_POINTS } from './shift.js';
-import { createClient, safeStorage } from './supabase.js';
+import { createClient, safeStorage, SESSION_PROVIDERS } from './supabase.js';
 
 // The best possible night: every patient exact. The database check uses the same number (1500).
 export const NIGHT_MAX_SCORE = NIGHT_SIZE * MAX_POINTS;
@@ -56,6 +56,45 @@ export function generateNickname(random = Math.random, lang = 'en') {
   const title = titles[Math.floor(random() * titles.length) % titles.length];
   const number = 1000 + (Math.floor(random() * 9000) % 9000);
   return `${title} ${number}`;
+}
+
+// ---- avatars (profile page) ----
+// A fixed set of monster emoji. The database stores the short id (profiles.avatar, checked against
+// the same list in supabase/migrations/0002_profile_avatar.sql); null means "no avatar" (👤).
+export const AVATARS = [
+  { id: 'vampire', emoji: '🧛' },
+  { id: 'zombie', emoji: '🧟' },
+  { id: 'ghost', emoji: '👻' },
+  { id: 'pumpkin', emoji: '🎃' },
+  { id: 'bat', emoji: '🦇' },
+  { id: 'witch', emoji: '🧙' },
+  { id: 'wolf', emoji: '🐺' },
+  { id: 'skull', emoji: '💀' },
+  { id: 'spider', emoji: '🕷️' },
+  { id: 'troll', emoji: '🧌' },
+  { id: 'alien', emoji: '👽' },
+  { id: 'robot', emoji: '🤖' },
+];
+export const AVATAR_IDS = AVATARS.map((a) => a.id);
+export const DEFAULT_AVATAR = '👤';
+
+// { ok: true, value: id | null } or { ok: false, error: 'invalid' }. Empty means "remove avatar".
+export function validateAvatar(id) {
+  if (id === null || id === undefined || id === '') return { ok: true, value: null };
+  return typeof id === 'string' && AVATAR_IDS.includes(id) ? { ok: true, value: id } : { ok: false, error: 'invalid' };
+}
+
+// The emoji for a stored id; anything unknown (or no avatar) is the default 👤.
+export const avatarEmoji = (id) => AVATARS.find((a) => a.id === id)?.emoji ?? DEFAULT_AVATAR;
+
+// "lqingsheng@gmail.com" -> "l***g@gmail.com". Shown only to the signed-in owner, never stored.
+export function maskEmail(email) {
+  const s = String(email ?? '').trim();
+  const at = s.lastIndexOf('@');
+  if (at < 1 || at === s.length - 1) return '';
+  const local = [...s.slice(0, at)];
+  const shown = local.length === 1 ? `${local[0]}***` : `${local[0]}***${local[local.length - 1]}`;
+  return `${shown}@${s.slice(at + 1)}`;
 }
 
 // ---- results ----
@@ -139,6 +178,12 @@ export function progressStats(rows) {
   };
 }
 
+// The caller's rank from a leaderboardModel(): their row in the top 50 or the row after it.
+export function myRank(board) {
+  if (!board || board.error) return null;
+  return board.top?.find((r) => r.isMe)?.rank ?? board.me?.rank ?? null;
+}
+
 // The my_progress() database function's row -> the same shape as progressStats().
 export function progressFromServer(row) {
   const r = Array.isArray(row) ? row[0] : row;
@@ -158,7 +203,7 @@ export function progressFromServer(row) {
 export function leaderboardModel(rows) {
   const list = (Array.isArray(rows) ? rows : [])
     .filter((r) => r && Number.isInteger(Number(r.rank)) && typeof r.display_name === 'string')
-    .map((r) => ({ rank: Number(r.rank), name: r.display_name, best: Number(r.best_score), nights: Number(r.nights_played), isMe: r.is_me === true }));
+    .map((r) => ({ rank: Number(r.rank), name: r.display_name, avatar: validateAvatar(r.avatar).ok ? r.avatar ?? null : null, best: Number(r.best_score), nights: Number(r.nights_played), isMe: r.is_me === true }));
   const top = list.slice(0, LEADERBOARD_SIZE);
   const me = top.some((r) => r.isMe) ? null : list.slice(LEADERBOARD_SIZE).find((r) => r.isMe) ?? null;
   return { top, me };
@@ -176,7 +221,7 @@ export function createAccountService({ config, fetch: fetchImpl, storage = globa
     const off = async () => null;
     return {
       enabled: false, state, signedIn: false, session: null, init: off, signIn: off, requestEmailCode: off, verifyEmailCode: off, signOut: off, saveNight: off,
-      flushQueue: off, progress: off, leaderboard: off, rename: off, deleteAccount: off, refresh: off, refreshDelay: () => null,
+      flushQueue: off, progress: off, leaderboard: off, rename: off, setAvatar: off, accountInfo: off, savePrefs: off, deleteAccount: off, refresh: off, refreshDelay: () => null,
     };
   }
 
@@ -184,24 +229,43 @@ export function createAccountService({ config, fetch: fetchImpl, storage = globa
   const client = createClient({ config, fetch: fetchImpl, storage, crypto: cryptoImpl, now });
   const readQueue = () => parseQueue(store.get(QUEUE_KEY));
   const writeQueue = (q) => (q.length ? store.set(QUEUE_KEY, JSON.stringify(q)) : store.remove(QUEUE_KEY));
-  const setProfile = (displayName) => {
-    state.profile = displayName ? { displayName } : null;
-    if (displayName) store.set(PROFILE_KEY, JSON.stringify({ userId: client.userId, displayName }));
+  // profile: { displayName, avatar (id or null), createdAt (ISO or null) }. state.avatarSupported
+  // is false when the database has no avatar column yet (0002_profile_avatar.sql not run).
+  state.avatarSupported = true;
+  const setProfile = (displayName, extra = {}) => {
+    const prev = state.profile ?? {};
+    state.profile = displayName
+      ? { displayName, avatar: 'avatar' in extra ? validateAvatar(extra.avatar).ok ? extra.avatar ?? null : null : prev.avatar ?? null, createdAt: extra.createdAt ?? prev.createdAt ?? null }
+      : null;
+    if (displayName) store.set(PROFILE_KEY, JSON.stringify({ userId: client.userId, displayName, avatar: state.profile.avatar }));
     else store.remove(PROFILE_KEY);
   };
-  // The last display name seen for this account, so an offline load still shows who is signed in.
-  const cachedName = () => {
+  // The last display name (and avatar) seen for this account, so an offline load still shows who
+  // is signed in.
+  const cachedProfile = () => {
     try {
       const p = JSON.parse(store.get(PROFILE_KEY) ?? 'null');
-      return p && p.userId === client.userId && validateDisplayName(p.displayName).ok ? p.displayName : null;
+      if (!p || p.userId !== client.userId || !validateDisplayName(p.displayName).ok) return null;
+      return { displayName: p.displayName, avatar: validateAvatar(p.avatar).ok ? p.avatar ?? null : null, createdAt: null };
     } catch { return null; }
   };
+  const cachedName = () => cachedProfile()?.displayName ?? null;
 
-  // 'ok', or 'offline' when the network or server failed.
+  // 'ok', or 'offline' when the network or server failed. Asks for the avatar column first and
+  // falls back without it (HTTP 400) when the 0002 migration has not been run yet.
   async function loadProfile(lang, created = false) {
-    const res = await client.rest(`profiles?select=display_name&id=eq.${encodeURIComponent(client.userId)}`);
+    const id = encodeURIComponent(client.userId);
+    let res = await client.rest(`profiles?select=display_name,avatar,created_at&id=eq.${id}`);
+    if (res.status === 400) {
+      state.avatarSupported = false;
+      res = await client.rest(`profiles?select=display_name,created_at&id=eq.${id}`);
+    } else if (res.ok) state.avatarSupported = true;
     if (!res.ok || !Array.isArray(res.data)) return 'offline';
-    if (res.data[0]) { setProfile(res.data[0].display_name); return 'ok'; }
+    if (res.data[0]) {
+      const row = res.data[0];
+      setProfile(row.display_name, { avatar: row.avatar ?? null, createdAt: typeof row.created_at === 'string' ? row.created_at : null });
+      return 'ok';
+    }
     if (created) return 'offline';
     // First sign-in: create the profile with a generated spooky nickname.
     const made = await client.rest('profiles', {
@@ -253,7 +317,7 @@ export function createAccountService({ config, fetch: fetchImpl, storage = globa
         return { signedIn: true, signIn, flushed: await flushQueue() };
       }
       // Offline (or Supabase unreachable): still signed in on this device; results are queued.
-      state.profile = cachedName() ? { displayName: cachedName() } : null;
+      state.profile = cachedProfile();
       state.status = 'offline';
       return { signedIn: service.signedIn, signIn, flushed: null };
     },
@@ -273,7 +337,7 @@ export function createAccountService({ config, fetch: fetchImpl, storage = globa
         state.status = 'signed-in';
         return { signedIn: true, signIn, flushed: await flushQueue() };
       }
-      state.profile = cachedName() ? { displayName: cachedName() } : null;
+      state.profile = cachedProfile();
       state.status = 'offline';
       return { signedIn: service.signedIn, signIn, flushed: null };
     },
@@ -335,6 +399,56 @@ export function createAccountService({ config, fetch: fetchImpl, storage = globa
       if (!res.ok) return { ok: false, error: res.status === 400 ? 'chars' : 'network' };
       setProfile(v.value);
       return { ok: true };
+    },
+
+    // { ok: true } or { ok: false, error: 'invalid' | 'unsupported' | 'network' }. 'unsupported'
+    // means the database has no avatar column yet (or does not allow it): the rest still works.
+    async setAvatar(id) {
+      const v = validateAvatar(id);
+      if (!v.ok) return v;
+      if (!service.signedIn) return { ok: false, error: 'network' };
+      if (!state.avatarSupported) return { ok: false, error: 'unsupported' };
+      const res = await client.rest(`profiles?id=eq.${encodeURIComponent(client.userId)}`, {
+        method: 'PATCH', body: { avatar: v.value }, prefer: 'return=minimal',
+      });
+      if (!res.ok) {
+        const code = String(res.data?.code ?? '');
+        if (code === '23514') return { ok: false, error: 'invalid' };
+        if (code === '42703' || code === 'PGRST204' || code === '42501' || res.status === 403 || res.status === 400) {
+          state.avatarSupported = false;
+          return { ok: false, error: 'unsupported' };
+        }
+        return { ok: false, error: 'network' };
+      }
+      setProfile(state.profile.displayName, { avatar: v.value });
+      return { ok: true };
+    },
+
+    // The signed-in owner's sign-in method and email from Supabase Auth (GET /auth/v1/user), for
+    // the Profile page only. Never stored. { provider, email, prefs } or null when unavailable.
+    async accountInfo() {
+      if (!client.session) return null;
+      const res = await client.authUser();
+      if (!res.ok || !res.data) return { provider: client.session?.provider ?? null, email: null, prefs: {} };
+      const u = res.data;
+      const provider = client.session?.provider ?? u.app_metadata?.provider ?? null;
+      const meta = u.user_metadata ?? {};
+      const prefs = {};
+      if (typeof meta.grimm_lang === 'string') prefs.lang = meta.grimm_lang;
+      if (typeof meta.grimm_sound === 'boolean') prefs.sound = meta.grimm_sound;
+      return { provider: SESSION_PROVIDERS.includes(provider) ? provider : null, email: typeof u.email === 'string' ? u.email : null, prefs };
+    },
+
+    // Best effort: keep the language and sound choice in the auth user's metadata too.
+    // `prefs` is { lang?, sound? }. Resolves to true when saved.
+    async savePrefs(prefs = {}) {
+      if (!client.session) return false;
+      const data = {};
+      if (typeof prefs.lang === 'string') data.grimm_lang = prefs.lang;
+      if (typeof prefs.sound === 'boolean') data.grimm_sound = prefs.sound;
+      if (!Object.keys(data).length) return false;
+      const res = await client.updateAuthUser({ data });
+      return res.ok;
     },
 
     // Deletes the profile, results and auth user through delete_account(), which only ever

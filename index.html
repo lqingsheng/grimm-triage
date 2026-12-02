@@ -36,6 +36,7 @@
       <button type="button" data-mode="calc" aria-pressed="false" aria-controls="calc" data-i18n="nav.calc">Triage Desk (calculator)</button>
       <button type="button" data-mode="progress" aria-pressed="false" aria-controls="progress" data-i18n="nav.progress" data-account-feature hidden>Progress</button>
       <button type="button" data-mode="board" aria-pressed="false" aria-controls="board" data-i18n="nav.board" data-account-feature hidden>Leaderboard</button>
+      <button type="button" data-mode="profile" aria-pressed="false" aria-controls="profile" data-i18n="nav.profile" data-account-feature hidden>Profile</button>
     </nav>
   </header>
 
@@ -127,6 +128,7 @@
 
     <section id="progress" class="panel account-panel" aria-label="Your progress" data-i18n-aria="section.progress" hidden></section>
     <section id="board" class="panel account-panel" aria-label="Leaderboard" data-i18n-aria="section.board" hidden></section>
+    <section id="profile" class="panel account-panel" aria-label="Your profile" data-i18n-aria="section.profile" hidden></section>
   </main>
 
   <dialog id="accountDialog" class="account-dialog" aria-labelledby="accountDialogTitle"></dialog>
@@ -135,7 +137,7 @@
     <span data-i18n="footer.disclaimer">Educational demo only. Not a medical device. Never use for real patient care.</span>
     <span data-i18n="footer.basis">Based on the logic of the Emergency Severity Index (ESI) v4.</span>
     <span data-i18n="footer.analytics">Anonymous, cookie-free visit statistics (Umami).</span>
-    <span data-i18n="footer.accounts" data-account-feature hidden>Signing in is optional. The game stores only your display name and game results; Supabase Auth keeps the sign-in record from Google or GitHub (account id, email address, name), which the game never shows or shares.</span>
+    <span data-i18n="footer.accounts" data-account-feature hidden>Signing in is optional. The game stores only your display name, avatar and game results; Supabase Auth keeps the sign-in record from Google, GitHub or your email code (account id, email address, name). Your email is shown only to you, partly hidden, on your profile, and never shared.</span>
   </footer>
   <script type="module" src="src/app.js"></script>
   <script>

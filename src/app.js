@@ -11,9 +11,9 @@ import { t, levelName, caseText, translateReason, translateError, normalizeLang,
 import { track, deskLevel } from './analytics.js';
 import { storylineBadgeHtml, storylineReportHtml, storylineReport, BADGE_ID as STORYLINE_BADGE_ID } from './storylines.js';
 import { supabaseConfig } from './config.js';
-import { createAccountService } from './accounts.js';
+import { createAccountService, myRank } from './accounts.js';
 import { redirectTarget } from './supabase.js';
-import { accountButtonHtml, signInDialogHtml, accountDialogHtml, saveStatusHtml, progressHtml, leaderboardHtml } from './accountview.js';
+import { accountButtonHtml, signInDialogHtml, profileHtml, saveStatusHtml, progressHtml, leaderboardHtml } from './accountview.js';
 
 const $ = (s) => document.querySelector(s);
 
@@ -54,30 +54,32 @@ function setLang(next) {
   if (accounts.enabled) renderAccounts();
 }
 
-document.querySelectorAll('.lang-toggle button').forEach((b) =>
-  b.addEventListener('click', () => {
-    if (b.dataset.lang === lang) return;
-    setLang(b.dataset.lang);
-    track('lang-switch', { lang });
-  }),
-);
+// A language switch the player asked for (header toggle or Profile preference). False if unchanged.
+function switchLang(next) {
+  if (normalizeLang(next) === lang) return false;
+  setLang(next);
+  track('lang-switch', { lang });
+  return true;
+}
+
+document.querySelectorAll('.lang-toggle button').forEach((b) => b.addEventListener('click', () => switchLang(b.dataset.lang)));
 
 // ---- mode switch ----
-// Night Shift and Triage Desk always; Progress and Leaderboard only with accounts (task 22).
-const MODES = ['game', 'calc', 'progress', 'board'];
+// Night Shift and Triage Desk always; Progress, Leaderboard and Profile only with accounts (task 22).
+const MODES = ['game', 'calc', 'progress', 'board', 'profile'];
 let mode = 'game';
-document.querySelectorAll('nav button').forEach((b) =>
-  b.addEventListener('click', () => {
-    mode = b.dataset.mode;
-    document.querySelectorAll('nav button').forEach((x) => {
-      x.classList.toggle('active', x === b);
-      x.setAttribute('aria-pressed', String(x === b));
-    });
-    for (const m of MODES) $(`#${m}`).hidden = mode !== m;
-    if (mode === 'progress') loadProgress();
-    if (mode === 'board') loadBoard();
-  }),
-);
+function setMode(next) {
+  mode = next;
+  document.querySelectorAll('nav button').forEach((x) => {
+    x.classList.toggle('active', x.dataset.mode === mode);
+    x.setAttribute('aria-pressed', String(x.dataset.mode === mode));
+  });
+  for (const m of MODES) $(`#${m}`).hidden = mode !== m;
+  if (mode === 'progress') loadProgress();
+  if (mode === 'board') loadBoard();
+  if (mode === 'profile') loadProfilePanel();
+}
+document.querySelectorAll('nav button').forEach((b) => b.addEventListener('click', () => setMode(b.dataset.mode)));
 
 // ---- game ----
 let idx = 0;
@@ -174,13 +176,16 @@ function renderSoundToggle() {
   btn.setAttribute('aria-pressed', String(soundOn));
 }
 
-$('#soundToggle').addEventListener('click', () => {
-  soundOn = !soundOn;
+function setSound(on) {
+  soundOn = on;
   try { localStorage.setItem(SOUND_KEY, soundOn ? 'on' : 'off'); } catch { /* not persisted */ }
   if (soundOn) audioContext(); // unlock audio inside this click
   else { haunt?.stop(); haunt = null; }
   renderSoundToggle();
-});
+  if (accounts.enabled && mode === 'profile') renderProfile();
+}
+
+$('#soundToggle').addEventListener('click', () => setSound(!soundOn));
 const effectFor = (s) => (s.points === 100 ? 'correct' : s.underTriage ? 'under' : null);
 
 function renderScore() {
@@ -447,22 +452,22 @@ $('#calcForm').addEventListener('input', (e) => {
 // Guests never see a prompt that blocks play; signing in is offered only from the header button.
 const accounts = createAccountService({ config: supabaseConfig() });
 let saveState = null;      // the shift report's save line: 'saving' | 'saved' | 'queued' | ...
-let dialog = null;         // null, { view: 'sign-in', error?, note? } or { view: 'account', ... }
+let dialog = null;         // null or { view: 'sign-in', error?, note?, emailStep?, ... }
 let progressData = null;   // last progress() result, null while loading
 let boardData = null;      // last leaderboard() result, null while loading
+let profileUi = {};        // Profile panel: { note?, noteKind?, confirmDelete? }
+let profileData = null;    // { stats, rank, info } for the Profile panel, null while loading
 let refreshTimer = null;
 
 function renderAccountButton() {
   const name = accounts.state.profile?.displayName ?? null;
-  $('#accountSlot').innerHTML = accountButtonHtml(tr, { session: Boolean(accounts.session), name });
+  const avatar = accounts.state.profile?.avatar ?? null;
+  $('#accountSlot').innerHTML = accountButtonHtml(tr, { session: Boolean(accounts.session), name, avatar });
 }
 
 function renderDialog() {
   if (!dialog) return;
-  const d = $('#accountDialog');
-  d.innerHTML = dialog.view === 'sign-in'
-    ? signInDialogHtml(tr, dialog)
-    : accountDialogHtml(tr, { ...dialog, name: accounts.state.profile?.displayName ?? '', offline: accounts.state.status === 'offline' });
+  $('#accountDialog').innerHTML = signInDialogHtml(tr, dialog);
 }
 
 function openDialog(next) {
@@ -490,12 +495,36 @@ function renderBoard() {
   $('#board').innerHTML = leaderboardHtml(tr, boardData, { signedIn: accounts.signedIn });
 }
 
+// The Profile panel: the signed-in player's own account, or a guest's sign-in prompt and device
+// stats. The email comes from Supabase Auth for this render only and is shown masked.
+function renderProfile() {
+  const p = accounts.state.profile;
+  const signedIn = Boolean(accounts.session && p);
+  $('#profile').innerHTML = profileHtml(tr, {
+    ...profileUi,
+    signedIn,
+    name: p?.displayName ?? '',
+    avatar: p?.avatar ?? null,
+    avatarSupported: accounts.state.avatarSupported,
+    provider: profileData?.info?.provider ?? accounts.session?.provider ?? null,
+    email: profileData?.info?.email ?? null,
+    memberSince: p?.createdAt ?? null,
+    stats: profileData?.stats ?? null,
+    rank: profileData ? profileData.rank : null,
+    lang,
+    soundOn,
+    soundAvailable: Boolean(AudioCtx),
+    offline: accounts.state.status === 'offline',
+  });
+}
+
 function renderAccounts() {
   renderAccountButton();
   renderDialog();
   renderSaveStatus();
   if (mode === 'progress') renderProgress();
   if (mode === 'board') renderBoard();
+  if (mode === 'profile') renderProfile();
 }
 
 function notice(text) {
@@ -518,6 +547,32 @@ async function loadBoard() {
   renderBoard();
   boardData = await accounts.leaderboard();
   if (mode === 'board') renderBoard();
+}
+
+// A stored choice of language or sound on this device, if any.
+const storedChoice = (key) => { try { return localStorage.getItem(key); } catch { return null; } };
+
+async function loadProfilePanel() {
+  if (!accounts.enabled) return;
+  profileData = null;
+  renderProfile();
+  const signedIn = accounts.signedIn;
+  const [progress, board, info] = await Promise.all([
+    accounts.progress(),
+    signedIn ? accounts.leaderboard() : null,
+    accounts.session ? accounts.accountInfo() : null,
+  ]);
+  profileData = { stats: progress?.stats ?? null, rank: signedIn ? myRank(board) : undefined, info };
+  // Preferences saved with the account apply on a device that has not chosen yet.
+  if (info?.prefs?.lang && storedChoice(STORAGE_KEY) === null && info.prefs.lang !== lang) setLang(info.prefs.lang);
+  if (typeof info?.prefs?.sound === 'boolean' && storedChoice(SOUND_KEY) === null && info.prefs.sound !== soundOn) setSound(info.prefs.sound);
+  if (mode === 'profile') renderProfile();
+}
+
+function showProfile(ui = {}) {
+  profileUi = ui;
+  if (mode !== 'profile') setMode('profile');
+  else renderProfile();
 }
 
 // A finished night. Seeded nights (?seed=) are never saved. The report is already on screen and
@@ -573,11 +628,15 @@ function afterAccountChange() {
   scheduleRefresh();
   if (mode === 'progress') loadProgress();
   if (mode === 'board') loadBoard();
+  if (mode === 'profile') loadProfilePanel();
 }
 
+// Signed in: the header name opens the Profile panel. Signed out: the sign-in dialog.
 $('#accountSlot').addEventListener('click', (e) => {
   if (!e.target.closest('#accountButton')) return;
-  openDialog(accounts.session ? { view: 'account' } : { view: 'sign-in' });
+  if (!accounts.session) { openDialog({ view: 'sign-in' }); return; }
+  showProfile();
+  $('#profileTitle')?.focus();
 });
 
 $('#accountDialog').addEventListener('close', () => {
@@ -603,24 +662,6 @@ $('#accountDialog').addEventListener('click', async (e) => {
     openDialog({ view: 'sign-in', email: dialog?.email ?? '' });
     d.querySelector('input[name="email"]')?.focus();
   }
-  if (action === 'sign-out') {
-    await accounts.signOut();
-    d.close();
-    afterAccountChange();
-  }
-  if (action === 'delete' || action === 'delete-cancel') {
-    openDialog({ view: 'account', confirmDelete: action === 'delete' });
-    d.querySelector(action === 'delete' ? '[data-account="delete-confirm"]' : '[data-account="delete"]')?.focus();
-  }
-  if (action === 'delete-confirm') {
-    const r = await accounts.deleteAccount();
-    if (r?.ok) {
-      openDialog({ view: 'sign-in', note: tr('account.deleted') });
-      afterAccountChange();
-    } else {
-      openDialog({ view: 'account', note: tr('account.deleteFailed'), noteKind: 'error' });
-    }
-  }
 });
 
 // Email code sign-in: the address and step live in `dialog`; nothing is stored.
@@ -637,6 +678,7 @@ $('#accountDialog').addEventListener('submit', async (e) => {
     $('#accountDialog input[name="' + (r?.ok ? 'code' : 'email') + '"]')?.focus();
     return;
   }
+  const d = $('#accountDialog');
   const email = dialog?.email ?? '';
   const code = String(new FormData(verify).get('code') ?? '');
   openDialog({ view: 'sign-in', emailStep: 'code', email, busy: true });
@@ -644,24 +686,75 @@ $('#accountDialog').addEventListener('submit', async (e) => {
   if (res?.signIn?.provider) {
     trackSignIn(res);
     if (res.flushed?.dropped) notice(tr('account.dropped', { count: res.flushed.dropped }));
-    openDialog({ view: 'account' });
+    d.close(); // focus returns to the header button, which now shows the player's name
+    profileUi = {};
     afterAccountChange();
+    if (mode !== 'profile') setMode('profile');
     return;
   }
   openDialog({ view: 'sign-in', emailStep: 'code', email, emailError: res?.signIn?.error ?? 'verify_failed' });
   $('#accountDialog input[name="code"]')?.focus();
 });
 
-$('#accountDialog').addEventListener('submit', async (e) => {
-  const form = e.target.closest('form[data-account="rename"]');
-  if (!form) return;
+// ---- Profile panel actions ----
+$('#profile').addEventListener('click', async (e) => {
+  const langBtn = e.target.closest('button[data-profile-lang]');
+  if (langBtn) {
+    if (switchLang(langBtn.dataset.profileLang)) accounts.savePrefs({ lang });
+    $(`#profile button[data-profile-lang="${lang}"]`)?.focus();
+    return;
+  }
+  const action = e.target.closest('button[data-profile], button[data-account]');
+  if (!action) return;
+  const what = action.dataset.profile ?? action.dataset.account;
+  if (what === 'sound') {
+    setSound(!soundOn);
+    accounts.savePrefs({ sound: soundOn });
+    $('#profile button[data-profile="sound"]')?.focus();
+  }
+  if (what === 'sign-in') openDialog({ view: 'sign-in' });
+  if (what === 'sign-out') {
+    await accounts.signOut();
+    profileUi = {};
+    afterAccountChange();
+    $('#profileTitle')?.focus();
+  }
+  if (what === 'delete' || what === 'delete-cancel') {
+    showProfile({ confirmDelete: what === 'delete' });
+    $(what === 'delete' ? '#profile [data-account="delete-confirm"]' : '#profile [data-account="delete"]')?.focus();
+  }
+  if (what === 'delete-confirm') {
+    const r = await accounts.deleteAccount();
+    if (r?.ok) {
+      profileUi = { note: tr('account.deleted') };
+      afterAccountChange();
+    } else {
+      showProfile({ note: tr('account.deleteFailed'), noteKind: 'error' });
+    }
+    $('#profileTitle')?.focus();
+  }
+});
+
+$('#profile').addEventListener('submit', async (e) => {
+  const rename = e.target.closest('form[data-account="rename"]');
+  const avatar = e.target.closest('form[data-profile="avatar"]');
+  if (!rename && !avatar) return;
   e.preventDefault();
-  const r = await accounts.rename(new FormData(form).get('displayName'));
-  openDialog(r?.ok
-    ? { view: 'account', note: tr('account.nameSaved') }
-    : { view: 'account', note: tr(`account.nameError.${r?.error ?? 'network'}`), noteKind: 'error' });
+  if (rename) {
+    const r = await accounts.rename(new FormData(rename).get('displayName'));
+    showProfile(r?.ok
+      ? { note: tr('account.nameSaved') }
+      : { note: tr(`account.nameError.${r?.error ?? 'network'}`), noteKind: 'error' });
+    renderAccountButton();
+    $('#profile input[name="displayName"]')?.focus();
+    return;
+  }
+  const r = await accounts.setAvatar(String(new FormData(avatar).get('avatar') ?? ''));
+  showProfile(r?.ok
+    ? { note: tr('profile.avatarSaved') }
+    : { note: tr(`profile.avatarError.${r?.error ?? 'network'}`), noteKind: 'error' });
   renderAccountButton();
-  $('#accountDialog input[name="displayName"]')?.focus();
+  $('#profile input[name="avatar"]:checked')?.focus();
 });
 
 $('#board').addEventListener('click', (e) => {
