@@ -455,6 +455,11 @@ let saveState = null;      // the shift report's save line: 'saving' | 'saved' |
 let dialog = null;         // null or { view: 'sign-in', error?, note?, emailStep?, ... }
 let progressData = null;   // last progress() result, null while loading
 let boardData = null;      // last leaderboard() result, null while loading
+let boardTotalData = null; // last leaderboardTotal() result, null while loading
+// Leaderboard view: 'best' (single night, the default) or 'total' (all time). Kept for this
+// browser session only.
+const BOARD_VIEW_KEY = 'grimm-triage-board-view';
+let boardView = (() => { try { return sessionStorage.getItem(BOARD_VIEW_KEY) === 'total' ? 'total' : 'best'; } catch { return 'best'; } })();
 let profileUi = {};        // Profile panel: { note?, noteKind?, confirmDelete? }
 let profileData = null;    // { stats, rank, info } for the Profile panel, null while loading
 let refreshTimer = null;
@@ -492,7 +497,11 @@ function renderProgress() {
 }
 
 function renderBoard() {
-  $('#board').innerHTML = leaderboardHtml(tr, boardData, { signedIn: accounts.signedIn });
+  const data = boardView === 'total' ? boardTotalData : boardData;
+  // Keep keyboard focus on the view switch across re-renders.
+  const focused = document.activeElement?.closest?.('#board [data-board-view]')?.dataset.boardView;
+  $('#board').innerHTML = leaderboardHtml(tr, data, { signedIn: accounts.signedIn, view: boardView });
+  if (focused) $(`#board [data-board-view="${focused}"]`)?.focus();
 }
 
 // The Profile panel: the signed-in player's own account, or a guest's sign-in prompt and device
@@ -543,10 +552,20 @@ async function loadProgress() {
 
 async function loadBoard() {
   if (!accounts.enabled) return;
-  boardData = null;
+  const view = boardView;
+  if (view === 'total') boardTotalData = null; else boardData = null;
   renderBoard();
-  boardData = await accounts.leaderboard();
-  if (mode === 'board') renderBoard();
+  // A failed total board (e.g. 0003 not run yet) only affects the total view.
+  const data = view === 'total' ? await accounts.leaderboardTotal() : await accounts.leaderboard();
+  if (view === 'total') boardTotalData = data; else boardData = data;
+  if (mode === 'board' && boardView === view) renderBoard();
+}
+
+function setBoardView(view) {
+  boardView = view === 'total' ? 'total' : 'best';
+  try { sessionStorage.setItem(BOARD_VIEW_KEY, boardView); } catch { /* private mode: keep it in memory */ }
+  loadBoard();
+  $(`#board [data-board-view="${boardView}"]`)?.focus();
 }
 
 // A stored choice of language or sound on this device, if any.
@@ -759,6 +778,8 @@ $('#profile').addEventListener('submit', async (e) => {
 
 $('#board').addEventListener('click', (e) => {
   if (e.target.closest('[data-board="retry"]')) loadBoard();
+  const toggle = e.target.closest('[data-board-view]');
+  if (toggle) setBoardView(toggle.dataset.boardView);
 });
 
 // ---- start ----

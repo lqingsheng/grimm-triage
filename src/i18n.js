@@ -454,6 +454,20 @@ export const STRINGS = {
   },
   'board.retry': { en: 'Try again', 'zh-CN': '重试' },
   'board.signInHint': { en: 'Sign in to put your best night on the board.', 'zh-CN': '登录后，你的最佳夜班成绩就能上榜。' },
+  'board.view.label': { en: 'Leaderboard view', 'zh-CN': '排行榜视图' },
+  'board.view.best': { en: 'Best night', 'zh-CN': '单晚最高分' },
+  'board.view.total': { en: 'All-time total', 'zh-CN': '历史总分' },
+  'board.captionTotal': { en: 'Top 50 players by total score over every night played', 'zh-CN': '按所有夜班累计总分排名的前 50 名玩家' },
+  'board.total': { en: 'Total score', 'zh-CN': '总分' },
+  'board.yourRankLineTotal': {
+    en: 'Your rank: {rank} (total score {total}, {nights} nights played).',
+    'zh-CN': '你的名次：第 {rank} 名（总分 {total}，已完成 {nights} 个夜班）。',
+  },
+  'board.totalError': {
+    en: 'The all-time total board is not available right now. The best-night board still works. Try again later.',
+    'zh-CN': '历史总分榜暂时无法显示，单晚最高分榜仍可正常查看。请稍后再试。',
+  },
+  'board.signInHintTotal': { en: 'Sign in to add every night you play to your total.', 'zh-CN': '登录后，你完成的每个夜班都会计入总分。' },
   // ---- Profile page ----
   'nav.profile': { en: 'Profile', 'zh-CN': '个人资料' },
   'section.profile': { en: 'Your profile', 'zh-CN': '你的个人资料' },

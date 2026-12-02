@@ -209,6 +209,20 @@ export function leaderboardModel(rows) {
   return { top, me };
 }
 
+// leaderboard_total() rows -> { top: [...], me } like leaderboardModel(), each row with the all-time
+// total score as well as nights played and the best single night.
+export function leaderboardTotalModel(rows) {
+  const list = (Array.isArray(rows) ? rows : [])
+    .filter((r) => r && Number.isInteger(Number(r.rank)) && typeof r.display_name === 'string')
+    .map((r) => ({
+      rank: Number(r.rank), name: r.display_name, avatar: validateAvatar(r.avatar).ok ? r.avatar ?? null : null,
+      total: Number(r.total_score), nights: Number(r.nights_played), best: Number(r.best_score), isMe: r.is_me === true,
+    }));
+  const top = list.slice(0, LEADERBOARD_SIZE);
+  const me = top.some((r) => r.isMe) ? null : list.slice(LEADERBOARD_SIZE).find((r) => r.isMe) ?? null;
+  return { top, me };
+}
+
 // ---- the account service ----
 // createAccountService({ config, fetch, storage, random, now, crypto })
 // `config` comes from supabaseConfig(). When it is disabled the service is inert: every method
@@ -221,7 +235,7 @@ export function createAccountService({ config, fetch: fetchImpl, storage = globa
     const off = async () => null;
     return {
       enabled: false, state, signedIn: false, session: null, init: off, signIn: off, requestEmailCode: off, verifyEmailCode: off, signOut: off, saveNight: off,
-      flushQueue: off, progress: off, leaderboard: off, rename: off, setAvatar: off, accountInfo: off, savePrefs: off, deleteAccount: off, refresh: off, refreshDelay: () => null,
+      flushQueue: off, progress: off, leaderboard: off, leaderboardTotal: off, rename: off, setAvatar: off, accountInfo: off, savePrefs: off, deleteAccount: off, refresh: off, refreshDelay: () => null,
     };
   }
 
@@ -386,6 +400,12 @@ export function createAccountService({ config, fetch: fetchImpl, storage = globa
     async leaderboard() {
       const res = await client.rpc('leaderboard');
       return res.ok ? leaderboardModel(res.data) : { error: true };
+    },
+
+    // All-time totals: { top, me } or { error: true } (also while 0003 has not been run).
+    async leaderboardTotal() {
+      const res = await client.rpc('leaderboard_total');
+      return res.ok ? leaderboardTotalModel(res.data) : { error: true };
     },
 
     // { ok: true } or { ok: false, error: 'length' | 'chars' | 'network' }.

@@ -221,19 +221,40 @@ export function progressHtml(tr, p) {
     ${note}`;
 }
 
-// The Leaderboard. `b` is the account service's leaderboard(), or null while loading.
-export function leaderboardHtml(tr, b, { signedIn = false } = {}) {
-  const head = `<h2 id="boardTitle" tabindex="-1">${tr('board.title')}</h2>`;
+// The two Leaderboard views: best single night (leaderboard()) and all-time total (leaderboard_total()).
+export const BOARD_VIEWS = ['best', 'total'];
+
+// The view switch: two toggle buttons in a labelled group, the current one aria-pressed="true".
+export function boardToggleHtml(tr, view = 'best') {
+  const v = BOARD_VIEWS.includes(view) ? view : 'best';
+  const button = (id) => `<button type="button" data-board-view="${id}" aria-pressed="${v === id}">${tr(`board.view.${id}`)}</button>`;
+  return `<div class="board-toggle" role="group" aria-label="${tr('board.view.label')}">${BOARD_VIEWS.map(button).join('')}</div>`;
+}
+
+// The Leaderboard. `b` is the account service's leaderboard() (view 'best') or leaderboardTotal()
+// (view 'total'), or null while loading.
+export function leaderboardHtml(tr, b, { signedIn = false, view = 'best' } = {}) {
+  const total = view === 'total';
+  const head = `<h2 id="boardTitle" tabindex="-1">${tr('board.title')}</h2>${boardToggleHtml(tr, total ? 'total' : 'best')}`;
   if (!b) return `${head}<p role="status">${tr('progress.loading')}</p>`;
-  if (b.error) return `${head}<p role="alert">${tr('board.error')}</p><button type="button" class="ghost" data-board="retry">${tr('board.retry')}</button>`;
-  const hint = signedIn ? '' : `<p class="account-note">${tr('board.signInHint')}</p>`;
+  if (b.error) return `${head}<p role="alert">${tr(total ? 'board.totalError' : 'board.error')}</p><button type="button" class="ghost" data-board="retry">${tr('board.retry')}</button>`;
+  const hint = signedIn ? '' : `<p class="account-note">${tr(total ? 'board.signInHintTotal' : 'board.signInHint')}</p>`;
   if (!b.top.length) return `${head}<p>${tr('board.empty')}</p>${hint}`;
-  const row = (r) => `<tr${r.isMe ? ' class="me"' : ''}><td>${r.rank}</td><th scope="row"><span class="board-avatar" aria-hidden="true">${avatarEmoji(r.avatar)}</span> ${escapeHtml(r.name)}${r.isMe ? ` <span class="you">${tr('board.you')}</span>` : ''}</th><td>${r.best}</td><td>${r.nights}</td></tr>`;
-  const me = b.me ? `<p class="board-me">${tr('board.yourRankLine', { rank: b.me.rank, best: b.me.best, nights: b.me.nights })}</p>` : '';
+  const name = (r) => `<th scope="row"><span class="board-avatar" aria-hidden="true">${avatarEmoji(r.avatar)}</span> ${escapeHtml(r.name)}${r.isMe ? ` <span class="you">${tr('board.you')}</span>` : ''}</th>`;
+  const num = (n) => (Number.isFinite(n) ? n : 0);
+  const row = total
+    ? (r) => `<tr${r.isMe ? ' class="me"' : ''}><td>${r.rank}</td>${name(r)}<td>${num(r.total)}</td><td>${num(r.nights)}</td></tr>`
+    : (r) => `<tr${r.isMe ? ' class="me"' : ''}><td>${r.rank}</td>${name(r)}<td>${r.best}</td><td>${r.nights}</td></tr>`;
+  const me = b.me
+    ? `<p class="board-me">${total
+      ? tr('board.yourRankLineTotal', { rank: b.me.rank, total: num(b.me.total), nights: num(b.me.nights) })
+      : tr('board.yourRankLine', { rank: b.me.rank, best: b.me.best, nights: b.me.nights })}</p>`
+    : '';
+  const scoreCol = tr(total ? 'board.total' : 'board.best');
   return `${head}
     <div class="board-wrap"><table class="board-table">
-      <caption>${tr('board.caption')}</caption>
-      <thead><tr><th scope="col">${tr('board.rank')}</th><th scope="col">${tr('board.name')}</th><th scope="col">${tr('board.best')}</th><th scope="col">${tr('board.nights')}</th></tr></thead>
+      <caption>${tr(total ? 'board.captionTotal' : 'board.caption')}</caption>
+      <thead><tr><th scope="col">${tr('board.rank')}</th><th scope="col">${tr('board.name')}</th><th scope="col">${scoreCol}</th><th scope="col">${tr('board.nights')}</th></tr></thead>
       <tbody>${b.top.map(row).join('')}</tbody>
     </table></div>
     ${me}${hint}`;
