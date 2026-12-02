@@ -57,6 +57,44 @@ export const STORYLINES = [
       'zh-CN': '同一个晚上、同一袋糖，紧急程度却天差地别。误吞纽扣电池，哪怕孩子笑眯眯的也是急症：立即拍 X 线片，并问清楚糖袋里每一件带电池的玩具。',
     },
   },
+
+  // ---- Chinese classics: 西游记 Journey to the West and 聊斋志异 Strange Tales from a Chinese Studio ----
+  {
+    id: 'three-strikes',
+    title: { en: 'Three Strikes on the White Bone Demon', 'zh-CN': '三打白骨精' },
+    cases: ['baigujing-chest-trauma', 'wukong-headband'],
+    epilogue: {
+      en: 'One fight, two patients. The demon who took three blows from an iron staff had severe pain and a high-energy mechanism. The Monkey King’s headache settled once the chanting stopped and his exam was normal, so only his scalp cut needed a resource. A dramatic backstory does not set the level; the findings do.',
+      'zh-CN': '同一场打斗，两位患者。挨了三记铁棒的白骨精有剧痛和高能量损伤机制。孙悟空的头痛在念咒停止后就缓解了，检查也正常，只有头皮伤口需要用到资源。决定级别的不是故事有多惊险，而是患者的表现。',
+    },
+  },
+  {
+    id: 'fire-cloud-cave',
+    title: { en: 'Red Boy of Fire Cloud Cave', 'zh-CN': '火云洞红孩儿' },
+    cases: ['honghaier-inhalation', 'zhubajie-pancreatitis'],
+    epilogue: {
+      en: 'Both patients from Fire Cloud Cave had the same level for different reasons: Red Boy because his airway could swell shut although his vital signs were normal, Zhu Bajie because of severe pain. The same level can come from different rules, so name the rule every time.',
+      'zh-CN': '火云洞来的两位患者级别相同，原因却不同：红孩儿生命体征正常，可气道随时可能肿胀闭塞；猪八戒则是因为剧痛。同一个级别可以出自不同的规则，所以每次都要说清是哪一条。',
+    },
+  },
+  {
+    id: 'painted-skin',
+    title: { en: 'Painted Skin', 'zh-CN': '画皮' },
+    cases: ['huapi-chest-wound', 'huapi-chen-vomiting'],
+    epilogue: {
+      en: 'The husband needed the resuscitation room; the wife who went to fetch his cure needed fluids and a careful history. Relatives who come with a critical patient can be patients too: triage them on their own findings, and ask what they were exposed to.',
+      'zh-CN': '丈夫需要进抢救室；为他去求“药”的妻子需要补液和仔细问诊。陪危重患者来的家属也可能是患者：按他们自己的情况分诊，并问清他们接触过什么。',
+    },
+  },
+  {
+    id: 'lanruo-temple',
+    title: { en: 'Night at Lanruo Temple', 'zh-CN': '兰若寺之夜' },
+    cases: ['ningcaichen-claw-wound', 'niexiaoqian-hypothermia'],
+    epilogue: {
+      en: 'The scholar clawed by the yaksha needed one simple procedure; the ghost who warned him needed rewarming, labs and fluids. Neither was in the danger zone, so the resource count decided the level. Count resources honestly: tetanus boosters and oral antibiotics are not resources.',
+      'zh-CN': '被夜叉抓伤的书生只需一项简单操作；提醒他的女鬼需要复温、化验和补液。两人都不在危险区，所以由资源数量决定级别。如实计算资源：破伤风加强针和口服抗生素都不算资源。',
+    },
+  },
 ];
 
 export const storylineById = (id) => STORYLINES.find((s) => s.id === id) ?? null;

@@ -910,6 +910,44 @@ export const PORTRAITS = {
       <path d="M50 14l1 1.4 1-1.4-1-1.4z" fill="#d9536b"/>
       <path d="M57 57l-2-8M53 58l-1-7M60 55l-1-6" stroke="#5fa05a" stroke-width="2.4" stroke-linecap="round"/>`,
   },
+  'huapi-chen-vomiting': {
+    label: 'Madam Chen: a pale, queasy young woman with a hair bun and a gold hairpin, a sweat drop and a basin, while a small red heart beats in the corner',
+    labelZh: '陈氏：梳着发髻、插着金簪的年轻女子，脸色发白、一脸恶心，挂着汗珠，身边放着一只盆，角落里有一颗跳动的小红心',
+    eyes: [[27, 34], [37, 34]],
+    art: `<path d="M14 64q2-15 18-17 16 2 18 17z" fill="#8a4a6a"/>
+      <path d="M26 47l6 7 6-7" stroke="#e9e4f0" stroke-width="1.6" fill="none"/>
+      <path d="M17 38a15 15 0 0 1 30 0v12q-3-3-6 0V38H23v12q-3-3-6 0z" fill="${HAIR}"/>
+      <circle cx="32" cy="16" r="6" fill="${HAIR}"/><path d="M23 13l18 5" stroke="${GOLD}" stroke-width="1.8" stroke-linecap="round"/>
+      <circle cx="32" cy="35" r="12" fill="#efe2d6"/>
+      <path d="M20 33q1-12 12-12t12 12q-5-6-12-6t-12 6z" fill="${HAIR}"/>
+      <path d="M24 30l5-1.5M40 30l-5-1.5" stroke="${INK}" stroke-width="1.6" stroke-linecap="round"/>
+      <circle cx="27" cy="34" r="1.8" fill="${INK}"/><circle cx="37" cy="34" r="1.8" fill="${INK}"/>
+      <ellipse cx="24.5" cy="39" rx="3" ry="2" fill="#9fd19a" opacity=".75"/><ellipse cx="39.5" cy="39" rx="3" ry="2" fill="#9fd19a" opacity=".75"/>
+      <path d="M28 42.5q1-1 2 0t2 0 2 0 2 0" stroke="${INK}" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+      <path d="M45 25q3 4 0 6-3-2 0-6z" fill="#7cc7ff"/>
+      <path d="M7 50h15q-1 6-7.5 6T7 50z" fill="#c0c4cc"/><path d="M7 50h15" stroke="#6a6e78" stroke-width="1.2"/>
+      <circle cx="49.8" cy="12" r="2.6" fill="#d22d3a"/><circle cx="54.2" cy="12" r="2.6" fill="#d22d3a"/><path d="M47.4 13.2L52 18.5l4.6-5.3z" fill="#d22d3a"/>
+      <path d="M44.5 12h-2M58 8l2-1.5M58 16l2 1" stroke="#ff9c9c" stroke-width="1.2" stroke-linecap="round"/>`,
+  },
+  'ningcaichen-claw-wound': {
+    label: 'Ning Caichen: a wide-eyed young scholar in a black cap and blue robe, holding up a forearm with three red claw marks, as a little silver sword streaks past',
+    labelZh: '宁采臣：戴黑色方巾、穿蓝袍、瞪大眼睛的年轻书生，举起的前臂上有三道红色爪痕，一把银色小剑从旁边飞过',
+    eyes: [[27, 33], [37, 33]],
+    art: `<path d="M12 64q2-16 20-18 18 2 20 18z" fill="#3d5f94"/>
+      <path d="M25 47l7 8 7-8" stroke="#e9e4f0" stroke-width="1.6" fill="none"/>
+      <circle cx="32" cy="33" r="12" fill="${SKIN}"/>
+      <path d="M20 27q0-11 12-11t12 11z" fill="${INK}"/><rect x="19" y="25" width="26" height="4" rx="1" fill="${INK}"/>
+      <path d="M24 29q3-2 5 0M35 29q3-2 5 0" stroke="${INK}" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+      <circle cx="27" cy="33" r="2.2" fill="${INK}"/><circle cx="37" cy="33" r="2.2" fill="${INK}"/>
+      <circle cx="27.7" cy="32.3" r=".7" fill="#fff"/><circle cx="37.7" cy="32.3" r=".7" fill="#fff"/>
+      <ellipse cx="32" cy="40" rx="1.8" ry="2" fill="${DUSK}"/>
+      <path d="M5 63l5-8" stroke="#3d5f94" stroke-width="9" stroke-linecap="round"/>
+      <path d="M8 58l9-15" stroke="${SKIN}" stroke-width="7" stroke-linecap="round"/>
+      <path d="M8 52l5 2.5M10 49l5 2.5M12 46l4.5 2.5" stroke="#b3122e" stroke-width="1.5" stroke-linecap="round"/>
+      <path d="M36 12L60 3" stroke="#eeedf5" stroke-width="3" stroke-linecap="round" opacity=".5"/>
+      <path d="M46 9l13-5" stroke="#c0c4cc" stroke-width="2" stroke-linecap="round"/><path d="M45 7l2 4" stroke="${GOLD}" stroke-width="2"/>
+      <path d="M63 30l-6 3M63 36l-6 1.5M63 42l-6 0" stroke="#6a8a5a" stroke-width="2.4" stroke-linecap="round"/>`,
+  },
   'zhubajie-pancreatitis': {
     label: 'Zhu Bajie: a pink pig-faced monk with big ears, a pained frown and a bead of sweat, next to an empty rice bowl',
     labelZh: '猪八戒：粉色猪脸、大耳朵的和尚，眉头紧皱，挂着一滴汗珠，旁边放着一只空饭碗',

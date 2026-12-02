@@ -17,8 +17,11 @@ const byId = new Map(CASES.map((c) => [c.id, c]));
 const ids = (night) => night.map((c) => c.id);
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 
-test('five storylines, each with a title, 2 case ids and an epilogue in English and Chinese', () => {
-  assert.deepEqual(STORYLINES.map((s) => s.id), ['moonlight-brawl', 'counts-toothache', 'cauldron-hut', 'mrs-pooles', 'trick-or-treat-twins']);
+test('nine storylines, each with a title, 2 case ids and an epilogue in English and Chinese', () => {
+  assert.deepEqual(STORYLINES.map((s) => s.id), [
+    'moonlight-brawl', 'counts-toothache', 'cauldron-hut', 'mrs-pooles', 'trick-or-treat-twins',
+    'three-strikes', 'fire-cloud-cave', 'painted-skin', 'lanruo-temple',
+  ]);
   for (const s of STORYLINES) {
     for (const field of ['title', 'epilogue']) {
       assert.deepEqual(Object.keys(s[field]).sort(), ['en', 'zh-CN'], `${s.id}.${field}`);
@@ -233,4 +236,54 @@ test('report: marks the under-triaged storyline patient, in English and Chinese'
   // Over-triage is not under-triage.
   const over = answersFor(night, (c) => (c.storyline ? 1 : triage(c.patient).level));
   assert.equal(storylineReport(over).underTriaged, false);
+});
+
+// ---- Chinese-classic storylines (西游记, 聊斋志异) ----
+const CN_STORYLINES = {
+  'three-strikes': { cases: ['baigujing-chest-trauma', 'wukong-headband'], levels: [2, 4], en: 'White Bone Demon', zh: '白骨精', title: '三打白骨精' },
+  'fire-cloud-cave': { cases: ['honghaier-inhalation', 'zhubajie-pancreatitis'], levels: [2, 2], en: 'Red Boy', zh: '红孩儿', title: '火云洞红孩儿' },
+  'painted-skin': { cases: ['huapi-chest-wound', 'huapi-chen-vomiting'], levels: [1, 3], en: 'Scholar Wang', zh: '王生', title: '画皮' },
+  'lanruo-temple': { cases: ['ningcaichen-claw-wound', 'niexiaoqian-hypothermia'], levels: [4, 3], en: 'Ning Caichen', zh: '宁采臣', title: '兰若寺之夜' },
+};
+
+test('Chinese-classic storylines: cases in book order, declared levels the engine computes, no alternative openings', () => {
+  for (const [id, want] of Object.entries(CN_STORYLINES)) {
+    const s = storylineById(id);
+    assert.deepEqual(s.cases, want.cases, `${id}: order`);
+    assert.equal(s.title['zh-CN'], want.title);
+    s.cases.forEach((cid, k) => {
+      const c = byId.get(cid);
+      assert.equal(c.expectedLevel, want.levels[k], `${cid}: declared ESI`);
+      assert.equal(triage(c.patient).level, want.levels[k], `${cid}: engine ESI`);
+      assert.equal(c.variants.openings, undefined, `${cid}: storyline cases keep their linking first sentence`);
+    });
+  }
+});
+
+test('the later Chinese-classic patient’s story names the earlier one, in English and Chinese', () => {
+  for (const [id, want] of Object.entries(CN_STORYLINES)) {
+    const later = byId.get(want.cases[1]);
+    assert.ok(later.story.includes(want.en), `${id}: English story should mention ${want.en}`);
+    assert.ok(later.zh.story.includes(want.zh), `${id}: Chinese story should mention ${want.zh}`);
+  }
+  // Canon causes the follow-up asked for.
+  assert.match(byId.get('wukong-headband').story, /Tightening Spell.*letter of banishment/);
+  assert.match(byId.get('wukong-headband').zh.story, /紧箍咒.*贬书/);
+  assert.match(byId.get('zhubajie-pancreatitis').story, /leather bag.*Guanyin had subdued Red Boy/);
+  assert.match(byId.get('huapi-chen-vomiting').story, /phlegm/);
+  assert.match(byId.get('huapi-chen-vomiting').zh.story, /痰/);
+  assert.match(byId.get('ningcaichen-claw-wound').story, /yaksha.*Yan’s box/);
+  assert.match(byId.get('ningcaichen-claw-wound').zh.story, /夜叉.*燕赤霞/);
+});
+
+test('Chinese-classic storylines are drawn and badge the later card with the earlier patient, in both languages', () => {
+  for (const [id, want] of Object.entries(CN_STORYLINES)) {
+    const { night, found } = nightWith(id);
+    checkNight(night);
+    const [i, j] = found.indexes;
+    assert.deepEqual(ids([night[i], night[j]]), want.cases);
+    assert.equal(linkFor(night, i), null);
+    assert.equal(badgeText(linkFor(night, j), 'en'), `Storyline “${storylineById(id).title.en}”: same incident as patient ${i + 1}`);
+    assert.equal(badgeText(linkFor(night, j), 'zh-CN'), `故事线「${want.title}」：与第 ${i + 1} 位患者来自同一事件`);
+  }
 });

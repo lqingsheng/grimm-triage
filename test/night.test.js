@@ -61,7 +61,8 @@ test('every case gets drawn over enough nights (no case is unreachable)', () => 
   const seen = new Set();
   const random = mulberry32(99);
   let last = [];
-  for (let n = 0; n < 60; n += 1) {
+  // 120 nights: storyline cases only arrive with about half of nights, shared among 9 storylines.
+  for (let n = 0; n < 120; n += 1) {
     last = drawNight(CASES, { random, avoid: last }).map((c) => c.id);
     last.forEach((id) => seen.add(id));
   }
