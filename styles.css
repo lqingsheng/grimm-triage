@@ -234,6 +234,13 @@ button.danger-outline { margin-top: 0; border-color: var(--l1-line); color: var(
 .avatar-picker legend { color: var(--muted); padding: 0 .3rem; }
 .avatar-picker[disabled] { opacity: .6; }
 .avatar-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(3.25rem, 1fr)); gap: .4rem; }
+.avatar-group + .avatar-group, .avatar-group + .avatar-section { margin-top: .6rem; }
+.avatar-group-title { margin: 0 0 .3rem; color: var(--muted); font-size: .9rem; }
+.avatar-section { padding-top: .5rem; border-top: 1px dashed #ffffff33; }
+.avatar-section-title { color: var(--candle); font-weight: bold; font-size: 1rem; }
+/* Chinese-monster avatars are inline SVG sized in em, so they scale with the emoji font-size of
+   .avatar-face, .profile-avatar, the header button and .board-avatar. */
+.avatar-art { display: inline-block; width: 1.15em; height: 1.15em; vertical-align: -.2em; }
 .avatar-opt { position: relative; display: grid; place-items: center; min-height: 44px; cursor: pointer; }
 .avatar-opt input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
 .avatar-face { display: grid; place-items: center; width: 3rem; height: 3rem; font-size: 1.8rem; line-height: 1;

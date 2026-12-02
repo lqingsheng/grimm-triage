@@ -4,7 +4,7 @@
 //
 // Display names come from other players, so they are always HTML-escaped. No animation anywhere.
 
-import { NIGHT_MAX_SCORE, NAME_MAX, RECENT_SCORES, AVATARS, avatarEmoji, maskEmail } from './accounts.js';
+import { NIGHT_MAX_SCORE, NAME_MAX, RECENT_SCORES, AVATARS, avatarHtml, maskEmail } from './accounts.js';
 
 export const escapeHtml = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
@@ -15,7 +15,7 @@ export const DIALOG_TITLE_ID = 'accountDialogTitle';
 export function accountButtonHtml(tr, { session = false, name = null, avatar = null } = {}) {
   if (!session) return `<button type="button" id="accountButton" class="account-btn" aria-haspopup="dialog">${tr('account.signIn')}</button>`;
   const shown = name ? escapeHtml(name) : tr('account.unnamed');
-  return `<button type="button" id="accountButton" class="account-btn" aria-controls="profile" aria-label="${escapeHtml(tr('account.button', { name: name ?? tr('account.unnamed') }))}"><span aria-hidden="true">${avatarEmoji(avatar)}</span> ${shown}</button>`;
+  return `<button type="button" id="accountButton" class="account-btn" aria-controls="profile" aria-label="${escapeHtml(tr('account.button', { name: name ?? tr('account.unnamed') }))}"><span aria-hidden="true">${avatarHtml(avatar)}</span> ${shown}</button>`;
 }
 
 const closeButton = (tr) => `<button type="button" class="ghost dialog-close" data-account="close">${tr('account.close')}</button>`;
@@ -56,19 +56,29 @@ export function signInDialogHtml(tr, { error = null, note = '', emailStep = 'ema
     ${closeButton(tr)}`;
 }
 
-// The avatar picker: one radio per monster, inside a fieldset. Saving is a submit, so a keyboard or
-// screen reader user can move through the choices before anything is sent.
+// The avatar picker: one radio per monster, inside a fieldset, in two labelled groups: the classic
+// monsters (with "no avatar" first), then the Chinese monsters, split by book. All radios share one
+// name, so arrow keys move through every choice. Saving is a submit, so a keyboard or screen reader
+// user can move through the choices before anything is sent.
 export function avatarPickerHtml(tr, { avatar = null, disabled = false } = {}) {
   const dis = disabled ? ' disabled' : '';
   const opt = (a) => `<label class="avatar-opt"><input type="radio" name="avatar" value="${a.id}"${a.id === avatar ? ' checked' : ''}${dis}>
-      <span class="avatar-face" aria-hidden="true">${a.emoji}</span><span class="sr-only">${tr(`avatar.${a.id}`)}</span></label>`;
+      <span class="avatar-face" aria-hidden="true">${avatarHtml(a.id)}</span><span class="sr-only">${tr(`avatar.${a.id}`)}</span></label>`;
+  const grid = (id, title, list, extra = '') => `<div class="avatar-group" role="group" aria-labelledby="${id}">
+        <p class="avatar-group-title" id="${id}">${title}</p>
+        <div class="avatar-grid">${extra}${list.map(opt).join('')}</div>
+      </div>`;
+  const none = `<label class="avatar-opt"><input type="radio" name="avatar" value=""${avatar ? '' : ' checked'}${dis}>
+          <span class="avatar-face" aria-hidden="true">${avatarHtml(null)}</span><span class="sr-only">${tr('avatar.none')}</span></label>`;
+  const cn = (book) => AVATARS.filter((a) => a.group === 'cn' && a.book === book);
   return `<form class="avatar-form" data-profile="avatar" novalidate>
     <fieldset class="avatar-picker"${dis}>
       <legend>${tr('profile.avatarLegend')}</legend>
-      <div class="avatar-grid">
-        <label class="avatar-opt"><input type="radio" name="avatar" value=""${avatar ? '' : ' checked'}${dis}>
-          <span class="avatar-face" aria-hidden="true">${avatarEmoji(null)}</span><span class="sr-only">${tr('avatar.none')}</span></label>
-        ${AVATARS.map(opt).join('')}
+      ${grid('avatarGroupClassic', tr('avatar.group.classic'), AVATARS.filter((a) => a.group === 'classic'), none)}
+      <div class="avatar-section" role="group" aria-labelledby="avatarGroupCn">
+        <p class="avatar-group-title avatar-section-title" id="avatarGroupCn">${tr('avatar.group.cn')}</p>
+        ${grid('avatarGroupXiyouji', tr('avatar.book.xiyouji'), cn('xiyouji'))}
+        ${grid('avatarGroupLiaozhai', tr('avatar.book.liaozhai'), cn('liaozhai'))}
       </div>
     </fieldset>
     <button type="submit"${dis}>${tr('profile.avatarSave')}</button>
@@ -118,7 +128,7 @@ export function profileHtml(tr, m = {}) {
   if (!m.signedIn) {
     return `${head}${note}
       <div class="profile-card guest">
-        <span class="profile-avatar" aria-hidden="true">${avatarEmoji(null)}</span>
+        <span class="profile-avatar" aria-hidden="true">${avatarHtml(null)}</span>
         <div><p class="profile-name">${tr('profile.guestName')}</p><p class="account-note">${tr('profile.guestWhy')}</p></div>
       </div>
       <button type="button" data-profile="sign-in">${tr('account.signIn')}</button>
@@ -143,7 +153,7 @@ export function profileHtml(tr, m = {}) {
     ${m.offline ? message(tr('account.offline')) : ''}
     ${note}
     <div class="profile-card">
-      <span class="profile-avatar" aria-hidden="true">${avatarEmoji(m.avatar)}</span>
+      <span class="profile-avatar" aria-hidden="true">${avatarHtml(m.avatar)}</span>
       <div>
         <p class="profile-name">${escapeHtml(name)}</p>
         <dl class="profile-facts">
@@ -240,7 +250,7 @@ export function leaderboardHtml(tr, b, { signedIn = false, view = 'best' } = {})
   if (b.error) return `${head}<p role="alert">${tr(total ? 'board.totalError' : 'board.error')}</p><button type="button" class="ghost" data-board="retry">${tr('board.retry')}</button>`;
   const hint = signedIn ? '' : `<p class="account-note">${tr(total ? 'board.signInHintTotal' : 'board.signInHint')}</p>`;
   if (!b.top.length) return `${head}<p>${tr('board.empty')}</p>${hint}`;
-  const name = (r) => `<th scope="row"><span class="board-avatar" aria-hidden="true">${avatarEmoji(r.avatar)}</span> ${escapeHtml(r.name)}${r.isMe ? ` <span class="you">${tr('board.you')}</span>` : ''}</th>`;
+  const name = (r) => `<th scope="row"><span class="board-avatar" aria-hidden="true">${avatarHtml(r.avatar)}</span> ${escapeHtml(r.name)}${r.isMe ? ` <span class="you">${tr('board.you')}</span>` : ''}</th>`;
   const num = (n) => (Number.isFinite(n) ? n : 0);
   const row = total
     ? (r) => `<tr${r.isMe ? ' class="me"' : ''}><td>${r.rank}</td>${name(r)}<td>${num(r.total)}</td><td>${num(r.nights)}</td></tr>`

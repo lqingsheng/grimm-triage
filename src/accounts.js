@@ -14,6 +14,7 @@
 import { NIGHT_SIZE } from './night.js';
 import { MAX_POINTS } from './shift.js';
 import { createClient, safeStorage, SESSION_PROVIDERS } from './supabase.js';
+import { CN_AVATARS, avatarArtSvg } from './cnavatars.js';
 
 // The best possible night: every patient exact. The database check uses the same number (1500).
 export const NIGHT_MAX_SCORE = NIGHT_SIZE * MAX_POINTS;
@@ -59,9 +60,12 @@ export function generateNickname(random = Math.random, lang = 'en') {
 }
 
 // ---- avatars (profile page) ----
-// A fixed set of monster emoji. The database stores the short id (profiles.avatar, checked against
-// the same list in supabase/migrations/0002_profile_avatar.sql); null means "no avatar" (👤).
-export const AVATARS = [
+// Two groups. The classic monsters are emoji. The Chinese monsters (西游记 and 聊斋志异, from
+// src/cnavatars.js) have no emoji, so they are small inline SVGs; their `emoji` is only a
+// plain-text stand-in. The database stores the short id (profiles.avatar, checked by the constraint
+// profiles_avatar_valid: the classic ids since 0002_profile_avatar.sql, all of them since
+// 0004_cn_avatars.sql); null means "no avatar" (👤).
+export const CLASSIC_AVATARS = [
   { id: 'vampire', emoji: '🧛' },
   { id: 'zombie', emoji: '🧟' },
   { id: 'ghost', emoji: '👻' },
@@ -74,8 +78,14 @@ export const AVATARS = [
   { id: 'troll', emoji: '🧌' },
   { id: 'alien', emoji: '👽' },
   { id: 'robot', emoji: '🤖' },
+].map((a) => ({ ...a, group: 'classic' }));
+export const AVATARS = [
+  ...CLASSIC_AVATARS,
+  ...CN_AVATARS.map(({ id, emoji, book }) => ({ id, emoji, group: 'cn', book })),
 ];
 export const AVATAR_IDS = AVATARS.map((a) => a.id);
+export const CLASSIC_AVATAR_IDS = CLASSIC_AVATARS.map((a) => a.id);
+export const CN_AVATAR_IDS = CN_AVATARS.map((a) => a.id);
 export const DEFAULT_AVATAR = '👤';
 
 // { ok: true, value: id | null } or { ok: false, error: 'invalid' }. Empty means "remove avatar".
@@ -84,8 +94,17 @@ export function validateAvatar(id) {
   return typeof id === 'string' && AVATAR_IDS.includes(id) ? { ok: true, value: id } : { ok: false, error: 'invalid' };
 }
 
-// The emoji for a stored id; anything unknown (or no avatar) is the default 👤.
+// A plain-text stand-in for a stored id; anything unknown (or no avatar) is the default 👤.
 export const avatarEmoji = (id) => AVATARS.find((a) => a.id === id)?.emoji ?? DEFAULT_AVATAR;
+
+// The avatar as HTML for the picker, the Profile card, the header button and the leaderboard: the
+// emoji for a classic monster, the inline SVG for a Chinese one, 👤 for none or anything unknown.
+// Always decorative: callers put it inside aria-hidden and give the name in text.
+export function avatarHtml(id) {
+  const a = AVATARS.find((x) => x.id === id);
+  if (!a) return DEFAULT_AVATAR;
+  return a.group === 'cn' ? avatarArtSvg(a.id) : a.emoji;
+}
 
 // "lqingsheng@gmail.com" -> "l***g@gmail.com". Shown only to the signed-in owner, never stored.
 export function maskEmail(email) {
@@ -433,7 +452,9 @@ export function createAccountService({ config, fetch: fetchImpl, storage = globa
       });
       if (!res.ok) {
         const code = String(res.data?.code ?? '');
-        if (code === '23514') return { ok: false, error: 'invalid' };
+        // A Chinese-monster id refused by the check constraint means 0004_cn_avatars.sql has not
+        // been run yet: the gentle "not switched on yet" note, and the classic avatars keep working.
+        if (code === '23514') return { ok: false, error: CN_AVATAR_IDS.includes(v.value) ? 'unsupported' : 'invalid' };
         if (code === '42703' || code === 'PGRST204' || code === '42501' || res.status === 403 || res.status === 400) {
           state.avatarSupported = false;
           return { ok: false, error: 'unsupported' };

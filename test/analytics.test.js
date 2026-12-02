@@ -206,7 +206,7 @@ test('the service worker never handles or caches the Umami script', async () => 
     }
   }
   assert.deepEqual(opened, []);
-  assert.equal(vm.runInContext('CACHE_VERSION', context), 'v12'); // v8 in task 19, v9 in task 21, v10 in task 22, v11 for the Profile page, v12 for the all-time total leaderboard
+  assert.equal(vm.runInContext('CACHE_VERSION', context), 'v13'); // v8 in task 19, v9 in task 21, v10 in task 22, v11 for the Profile page, v12 for the all-time total leaderboard, v13 for the Chinese-monster avatars
   assert.ok(!vm.runInContext('PRECACHE_URLS', context).some((u) => /umami|https?:/.test(u)));
 });
 

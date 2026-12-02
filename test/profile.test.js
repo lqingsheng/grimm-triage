@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
-  AVATARS, AVATAR_IDS, DEFAULT_AVATAR, validateAvatar, avatarEmoji, maskEmail, myRank, leaderboardModel, createAccountService, PROFILE_KEY,
+  AVATARS, AVATAR_IDS, CLASSIC_AVATAR_IDS, DEFAULT_AVATAR, validateAvatar, avatarEmoji, maskEmail, myRank, leaderboardModel, createAccountService, PROFILE_KEY,
 } from '../src/accounts.js';
 import { profileHtml, avatarPickerHtml, accountButtonHtml, leaderboardHtml, memberSinceText } from '../src/accountview.js';
 import { SESSION_KEY } from '../src/supabase.js';
@@ -55,14 +55,14 @@ function fakeSupabase({ avatarColumn = true, avatar = 'ghost', metadata = {} } =
 
 // ---- avatars ----
 
-test('a fixed set of 12 monster avatars with unique short ids', () => {
-  assert.equal(AVATARS.length, 12);
-  assert.equal(new Set(AVATAR_IDS).size, 12);
+test('a fixed set of 24 monster avatars (12 classic, 12 Chinese) with unique short ids', () => {
+  assert.equal(AVATARS.length, 24);
+  assert.equal(new Set(AVATAR_IDS).size, 24);
   for (const a of AVATARS) {
     assert.match(a.id, /^[a-z]{2,12}$/);
     assert.ok(a.emoji && a.emoji !== DEFAULT_AVATAR);
   }
-  assert.deepEqual(AVATARS.map((a) => a.emoji), ['🧛', '🧟', '👻', '🎃', '🦇', '🧙', '🐺', '💀', '🕷️', '🧌', '👽', '🤖']);
+  assert.deepEqual(AVATARS.slice(0, 12).map((a) => a.emoji), ['🧛', '🧟', '👻', '🎃', '🦇', '🧙', '🐺', '💀', '🕷️', '🧌', '👽', '🤖']);
 });
 
 test('validateAvatar accepts only the allowed ids, or empty for none', () => {
@@ -129,7 +129,7 @@ test('the signed-in profile renders every section in both languages, with the em
     assert.match(out, /2026/, 'member since');
     assert.ok(out.includes('Night &lt;b&gt;Nurse'));
     assert.doesNotMatch(out, /<b>/);
-    assert.equal((out.match(/type="radio" name="avatar"/g) ?? []).length, 13, '12 avatars and "none"');
+    assert.equal((out.match(/type="radio" name="avatar"/g) ?? []).length, 25, '24 avatars and "none"');
     assert.match(out, /value="ghost" checked/);
     assert.match(out, /data-profile="avatar"/);
     assert.match(out, /data-account="rename"/);
@@ -267,7 +267,7 @@ test('0002 adds a nullable avatar column checked against the same ids as the gam
   assert.match(sql, /alter table public\.profiles add column if not exists avatar text;/);
   assert.match(sql, /drop constraint if exists profiles_avatar_valid;/);
   const list = sql.match(/avatar is null or avatar in \(([^)]*)\)/)[1];
-  assert.deepEqual([...list.matchAll(/'(\w+)'/g)].map((m) => m[1]), AVATAR_IDS);
+  assert.deepEqual([...list.matchAll(/'(\w+)'/g)].map((m) => m[1]), CLASSIC_AVATAR_IDS, '0002 allowed the classic 12; 0004 widens it');
 });
 
 test('0002 keeps row level security and only lets players update their own name and avatar', () => {
