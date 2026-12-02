@@ -654,7 +654,7 @@ test('the service worker precaches the account modules and never handles Supabas
   vm.runInContext(read('sw.js'), context);
   const precache = vm.runInContext('PRECACHE_URLS', context);
   for (const f of ['src/config.js', 'src/supabase.js', 'src/accounts.js', 'src/accountview.js']) assert.ok(precache.includes(f), f);
-  assert.equal(vm.runInContext('CACHE_VERSION', context), 'v13');
+  assert.equal(vm.runInContext('CACHE_VERSION', context), 'v14');
   for (const url of [`${SUPABASE_URL}/auth/v1/token?grant_type=pkce`, `${SUPABASE_URL}/rest/v1/results`, `${SUPABASE_URL}/rest/v1/rpc/leaderboard`, `${SUPABASE_URL}/auth/v1/authorize?provider=google`]) {
     for (const method of ['GET', 'POST']) {
       let responded = false;

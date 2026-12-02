@@ -4,9 +4,9 @@ import { CASES } from '../src/cases.js';
 import { triage } from '../src/triage.js';
 import { planNight, mulberry32 } from '../src/night.js';
 
-// Seed 87 draws The Sandman (ESI 1) as patient 4, after three patients of three different
-// levels (ESI 4, 2 and 5). test/demo-recorder.test.js fails if a case-bank change moves him.
-export const DEMO_SEED = 87;
+// Seed 309 draws The Sandman (ESI 1) as patient 4, after three patients of three different
+// levels (ESI 2, 5 and 3). test/demo-recorder.test.js fails if a case-bank change moves him.
+export const DEMO_SEED = 309;
 export const STAR_CASE = 'sandman-overdose';
 export const CORRECT_BEFORE_MISS = 3; // shot 2: patients 1-3 triaged correctly, shot 3: patient 4 under-triaged
 // Requests the recorder aborts (Playwright glob): the Umami statistics script and anything else on its host.

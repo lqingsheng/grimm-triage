@@ -1267,6 +1267,180 @@ export const CASES = [
     },
   },
 
+  // ---------------- Chinese classics: 西游记 Journey to the West and 聊斋志异 Strange Tales ----------------
+  // Regular cases (drawn on their own like any other). The backstories follow the original tales;
+  // only the visit to St. Grimm's is new. Four of them share a look with the Profile avatars of
+  // the same character (src/cnavatars.js): 红孩儿, 白骨精, 聂小倩 and 婴宁; 王生's portrait carries
+  // the painted skin of 画皮.
+  {
+    id: 'huapi-chest-wound',
+    name: 'Scholar Wang of Taiyuan, 30',
+    emoji: '🎭',
+    story: 'Took home a beautiful runaway girl, ignored a Taoist’s warning, then peeped through the window and saw a green-faced demon painting a human skin. The demon came back that night, tore open his chest and reached for his heart. His wife, Madam Chen, holds the wound closed and has also sent for the mad beggar from the market, whose remedy is not on our formulary. He does not respond, gasps only now and then, and has a faint, fast pulse.',
+    patient: { ageYears: 30, avpu: 'U', newConfusion: true, hr: 148, rr: 6, sbp: 62, spo2: 80, tempC: 35.8, pain: 0, highRisk: true, needsLifesaving: true, resources: 4 },
+    expectedLevel: 1,
+    teachingPoint: 'Unresponsive with only occasional gasps after penetrating chest trauma is ESI 1: call the trauma team now. Secure the airway and ventilate, cover an open chest wound with a vented dressing, decompress a tension pneumothorax, look for cardiac tamponade with ultrasound, and give blood. If he loses his pulse, an emergency thoracotomy within minutes is his best chance.',
+    zh: {
+      name: '太原王生，30 岁',
+      story: '把一个离家出走的美貌女子带回家，不听道士劝告，后来从窗缝偷看，竟见一个青面恶鬼正在描画一张人皮。当夜恶鬼回来，撕开他的胸膛，伸手去掏他的心。妻子陈氏用手按住伤口，还派人去集市上找那个疯乞丐，可那乞丐的疗法不在本院的药品目录里。他对呼唤没有反应，只偶尔喘一口气，脉搏细弱而快。',
+      teachingPoint: '胸部穿透伤后无反应、只偶尔喘一口气，为 ESI 1 级：立即呼叫创伤团队。开放气道并通气，用带排气阀的敷料覆盖开放性胸部伤口，对张力性气胸进行减压，用超声排查心脏压塞，并输血。一旦摸不到脉搏，数分钟内行急诊开胸术是他最好的机会。',
+    },
+    variants: {
+      vitals: { hr: [138, 158], rr: [4, 7], sbp: [52, 68], spo2: [74, 84], tempC: [35.4, 36.2] },
+      openings: [
+        { en: 'A Taoist warned him that the beautiful girl he had taken home was a demon, and he laughed it off until he peeped through the window and saw a green-faced fiend painting a human skin.', zh: '道士警告他，带回家的美貌女子是妖怪，他一笑置之，直到从窗缝里偷看，见一个青面恶鬼正在描画一张人皮。' },
+        { en: 'He never asked why a pretty girl walking alone at dawn needed a place to hide, until he saw her take off her skin and paint it.', zh: '清晨独行的美貌女子为何需要藏身，他从没多问，直到亲眼看见她脱下人皮、提笔描画。' },
+      ],
+    },
+  },
+  {
+    id: 'zhubajie-pancreatitis',
+    name: 'Zhu Bajie, age unknown',
+    emoji: '🐷',
+    story: 'Ate his way through a temple’s vegetarian feast for the pilgrims: bowl after bowl of rice, a whole steamer of buns and a jug of vegetarian wine. Two hours later came a constant, boring pain high in the belly that goes straight through to his back, and vomiting that will not stop. He is curled forward on the trolley, which he says is the only bearable position, and asks whether lunch is included.',
+    patient: { ageYears: 45, avpu: 'A', newConfusion: false, hr: 114, rr: 22, sbp: 124, spo2: 96, tempC: 37.6, pain: 8, highRisk: false, needsLifesaving: false, resources: 4 },
+    expectedLevel: 2,
+    teachingPoint: 'Constant upper abdominal pain boring through to the back, with vomiting, after a huge meal and alcohol suggests acute pancreatitis (a lipase above 3 times normal confirms it). Severe pain of 7/10 or more is ESI 2 at decision point B, whatever the resource count. Give IV fluids and IV pain relief, look for gallstones on ultrasound, and get an ECG: an inferior heart attack or a perforated ulcer can look the same.',
+    zh: {
+      name: '猪八戒，年龄不详',
+      story: '在寺院为取经人办的斋宴上一路吃过去：一碗接一碗的米饭、一整笼馒头，外加一壶素酒。两小时后，上腹部开始持续钻痛，一直穿到后背，呕吐不止。他蜷着身子向前趴在推床上，说只有这样才忍得住，还问这里管不管午饭。',
+      teachingPoint: '暴饮暴食和饮酒后出现持续性上腹痛、向后背穿透，伴呕吐，提示急性胰腺炎（脂肪酶高于正常上限 3 倍可确诊）。重度疼痛（7/10 分及以上）在决策点 B 即为 ESI 2 级，与资源数量无关。给予静脉补液和静脉镇痛，超声检查有无胆结石，并做心电图：下壁心肌梗死或消化性溃疡穿孔可有同样表现。',
+    },
+    variants: {
+      vitals: { hr: [104, 124], rr: [18, 24], sbp: [112, 136], spo2: [94, 98], tempC: [37.0, 38.2], pain: [7, 9] },
+      openings: [
+        { en: 'Monkey bet him he could not finish the monastery’s whole vegetarian banquet, so he did, with a jug of vegetarian wine.', zh: '悟空跟他打赌说他吃不完寺里的整桌素斋，于是他全吃完了，还喝了一壶素酒。' },
+        { en: 'The abbot’s welcome feast for the pilgrims ended only when he had finished the rice, the steamed buns and the vegetarian wine.', zh: '方丈为取经人摆的接风斋宴，直到米饭、馒头和素酒都被他一扫而光才散席。' },
+      ],
+    },
+  },
+  {
+    id: 'honghaier-inhalation',
+    name: 'Red Boy, looks about 7',
+    emoji: '🔥',
+    story: 'At Fire Cloud Cave he fought the Monkey King by punching his own nose twice and breathing Samadhi True Fire from his nose and mouth, until the cave filled with smoke. The Dragon Kings’ rain only made the fire burn hotter. Now he is hoarse, with singed nostril hairs, soot around his mouth and black specks in what he coughs up. He insists this is simply what fire demons look like.',
+    patient: { ageYears: 7, avpu: 'A', newConfusion: false, hr: 124, rr: 24, sbp: 104, spo2: 97, tempC: 37.0, pain: 4, highRisk: true, needsLifesaving: false, resources: 3 },
+    expectedLevel: 2,
+    teachingPoint: 'Singed nasal hairs, soot in the mouth or sputum, a hoarse voice and facial burns after a fire in an enclosed space are signs of inhalation injury. The airway can swell shut over the next hours, so this is high risk: ESI 2, even with normal vital signs. Give high-flow oxygen, measure carboxyhaemoglobin (pulse oximetry reads normal in carbon monoxide poisoning) and call an anaesthetist early. Stridor, drooling or breathing difficulty means the airway needs securing now: ESI 1.',
+    zh: {
+      name: '红孩儿，看上去 7 岁',
+      story: '在火云洞与孙悟空大战时，他朝自己鼻子捶了两拳，口鼻中喷出三昧真火，直烧得满洞浓烟。龙王降下的雨非但浇不灭，反而让火烧得更旺。现在他声音嘶哑，鼻毛烧焦，嘴边一圈黑灰，咳出的痰里带着黑点。他坚称火妖本来就长这样。',
+      teachingPoint: '在密闭空间失火后出现鼻毛烧焦、口腔或痰中有烟灰、声音嘶哑和面部烧伤，提示吸入性损伤。气道可能在之后数小时内肿胀闭塞，因此属于高危：即使生命体征正常，也是 ESI 2 级。给予高流量吸氧，检测碳氧血红蛋白（一氧化碳中毒时脉搏血氧仪读数仍显示正常），并尽早呼叫麻醉医生。出现喘鸣、流涎或呼吸困难，说明需要立即建立安全气道：ESI 1 级。',
+    },
+    variants: {
+      vitals: { hr: [114, 136], rr: [22, 28], sbp: [98, 110], spo2: [95, 99], tempC: [36.7, 37.4], pain: [3, 5] },
+      openings: [
+        { en: 'With his father the Bull Demon King away, he took on the Monkey King alone at Fire Cloud Cave, punching his own nose twice to breathe Samadhi True Fire until the cave filled with smoke.', zh: '父亲牛魔王不在家，他独自在火云洞迎战孙悟空，朝自己鼻子捶了两拳，喷出三昧真火，直烧得满洞浓烟。' },
+        { en: 'He wheeled out his five little fire carts and drove the Monkey King off with Samadhi True Fire from his own nose and mouth, in a cave full of smoke.', zh: '他推出五辆小车，在满洞浓烟里用口鼻喷出的三昧真火把孙悟空打退了。' },
+      ],
+    },
+  },
+  {
+    id: 'baigujing-chest-trauma',
+    name: 'The White Bone Demon, age unknown',
+    emoji: '🦴',
+    story: 'To get at Tang Sanzang she disguised herself as a village girl, then as the girl’s old mother, then as her old father, and each time the Monkey King saw through it and struck with his golden staff. Twice she escaped by leaving a fake body behind; the third time the local mountain gods blocked her way. She has pulled her bones back together and limped in, clutching the left side of her chest, which hurts with every breath. She wants it on record that she only wanted the monk for dinner.',
+    patient: { ageYears: 1000, avpu: 'A', newConfusion: false, hr: 112, rr: 24, sbp: 112, spo2: 95, tempC: 36.5, pain: 8, highRisk: true, needsLifesaving: false, resources: 3 },
+    expectedLevel: 2,
+    teachingPoint: 'Three blows from a heavy iron staff is a high-energy mechanism, and severe chest wall pain of 7/10 or more is ESI 2 on its own. Several broken ribs can hide a pneumothorax, a haemothorax or a bruised lung, and broken lower left ribs can tear the spleen. Give strong pain relief so she can breathe deeply and cough, and arrange a chest x-ray or CT, labs and repeated checks of breathing and blood pressure.',
+    zh: {
+      name: '白骨精，年龄不详',
+      story: '为了吃唐僧肉，她先后变成村姑、村姑的老母亲和老父亲，每一次都被孙悟空识破，一金箍棒打下来。前两次她留下假尸首逃走了，第三次山神土地拦住了她的去路。她把自己的骨头重新拼好，捂着左胸一瘸一拐地进来，每吸一口气都疼。她要求记录在案：她只是想请那和尚当晚饭而已。',
+      teachingPoint: '被沉重的铁棒连击三次属于高能量损伤机制，胸壁剧痛（7/10 分及以上）本身就是 ESI 2 级。多发肋骨骨折可能掩盖气胸、血胸或肺挫伤，左下肋骨骨折还可能伤及脾脏。给予足量镇痛，让她能深呼吸和咳嗽，并安排胸部 X 线或 CT、化验，反复评估呼吸和血压。',
+    },
+    variants: {
+      vitals: { hr: [104, 120], rr: [20, 26], sbp: [102, 124], spo2: [93, 97], tempC: [36.2, 36.9], pain: [7, 9] },
+      openings: [
+        { en: 'She tried three disguises on Tang Sanzang’s pilgrims, a village girl, an old woman and an old man, and the Monkey King’s golden staff found her every time.', zh: '她在唐僧师徒面前换了三副模样：村姑、老妇和老翁，孙悟空的金箍棒每次都找上了她。' },
+        { en: 'Each time she came back for Tang Sanzang in a new disguise, the Monkey King saw through it and swung his golden staff.', zh: '她每次换一副模样回来找唐僧，都被孙悟空识破，抡起金箍棒就打。' },
+      ],
+    },
+  },
+  {
+    id: 'niexiaoqian-hypothermia',
+    name: 'Nie Xiaoqian, 18',
+    emoji: '🏮',
+    story: 'Died at eighteen and was buried under a white poplar by Lanruo Temple, where the tree demon Grandma made her lure travellers to their deaths. The scholar Ning Caichen turned down both her charms and her gold, then dug up her bones and reburied them by his study. She arrives on his arm, icy to the touch and shivering, fully alert and apologising for the chill. She wants it known that she has given up luring travellers.',
+    patient: { ageYears: 18, avpu: 'A', newConfusion: false, hr: 62, rr: 14, sbp: 106, spo2: 96, tempC: 34.4, pain: 1, highRisk: false, needsLifesaving: false, resources: 2 },
+    expectedLevel: 3,
+    teachingPoint: 'Mild hypothermia (core temperature 32 to 35 °C) in an alert, shivering patient: labs (glucose, electrolytes) and warmed IV fluids are 2 resources, and her heart rate, breathing and oxygen saturation are not in the danger zone, so ESI 3. Rewarm actively with a forced-air blanket and warm drinks if she can swallow, and move her gently. Below 32 °C shivering stops and confusion and heart rhythm problems set in: altered mental status is ESI 2, unresponsive or pulseless is ESI 1. Cold fingers can fool a pulse oximeter, so use an earlobe or forehead probe.',
+    zh: {
+      name: '聂小倩，18 岁',
+      story: '她十八岁夭亡，葬在兰若寺旁的白杨树下，被树妖姥姥胁迫去引诱过路人，害人性命。书生宁采臣既不受她的美色，也不收她的黄金，后来掘出她的尸骨，改葬在自家书斋外。现在她挽着宁采臣的胳膊进来，浑身冰凉，不停发抖，神志完全清楚，还一直为自己带来的寒气道歉。她郑重声明：已经不再害人了。',
+      teachingPoint: '核心体温在 32 至 35 °C 之间的轻度低体温，患者清醒、在寒战：化验（血糖、电解质）和加温静脉补液共 2 项资源，心率、呼吸和血氧饱和度都不在危险区，因此为 ESI 3 级。积极复温（充气加温毯；能吞咽时给热饮），搬动时动作轻柔。低于 32 °C 时寒战停止，会出现意识混乱和心律失常：意识改变为 ESI 2 级；无反应或摸不到脉搏为 ESI 1 级。手指冰冷时脉搏血氧仪可能不准，应改用耳垂或前额探头。',
+    },
+    variants: {
+      vitals: { hr: [56, 70], rr: [12, 16], sbp: [98, 114], spo2: [95, 99], tempC: [34.0, 34.8], pain: [0, 2] },
+      openings: [
+        { en: 'For years the tree demon Grandma kept her bones under a white poplar at Lanruo Temple and sent her out to lure travellers to their deaths.', zh: '多年来，树妖姥姥把她的尸骨压在兰若寺的白杨树下，逼她出去引诱过路人送命。' },
+        { en: 'A ghost since the age of eighteen, she spent years at Lanruo Temple luring travellers to their deaths on the orders of the tree demon Grandma.', zh: '她十八岁便成了鬼，多年来在兰若寺受树妖姥姥驱使，引诱过路人送命。' },
+      ],
+    },
+  },
+  {
+    id: 'wukong-headband',
+    name: 'Sun Wukong, the Monkey King, age unknown',
+    emoji: '🐒',
+    story: 'His master Tang Sanzang recited the Tightening Spell, and the golden band on his head squeezed until he was rolling on the ground and turning somersaults. Between recitals he pushed his staff, shrunk to the size of a needle, under the band to prise it off, but the band has taken root and he cut his scalp instead. The headache is fading now that the chanting has stopped, the cut is still oozing, and he would like a word about his master’s attitude.',
+    patient: { ageYears: 500, avpu: 'A', newConfusion: false, hr: 86, rr: 16, sbp: 132, spo2: 98, tempC: 36.8, pain: 4, highRisk: false, needsLifesaving: false, resources: 1 },
+    expectedLevel: 4,
+    teachingPoint: 'A headache from a band pressing on the head (external-compression headache) eases within an hour once the pressure stops. With a normal neurological exam it needs only oral pain relief, which is not a resource. The scalp cut needs repair, a simple procedure and 1 resource: ESI 4. Red flags that make a headache ESI 2: a sudden “worst ever” onset, a new neurological deficit, fever with a stiff neck, or new confusion.',
+    zh: {
+      name: '孙悟空（齐天大圣），年龄不详',
+      story: '师父唐三藏念起了紧箍咒，他头上的金箍越勒越紧，疼得他满地打滚、直翻筋斗。趁师父停口，他把缩成绣花针大小的金箍棒插进箍里往外撬，箍却已生了根，反倒把头皮划破了。咒语停了，头痛正在消退，伤口还在渗血，他想就师父的态度问题说几句。',
+      teachingPoint: '头部受箍带压迫引起的头痛（外部压迫性头痛），压迫解除后一小时内会缓解。神经系统检查正常时，只需口服止痛药，而口服药不算资源。头皮伤口需要缝合，属于简单操作，算 1 项资源：ESI 4 级。以下危险信号会让头痛升为 ESI 2 级：突然发作的“一生中最剧烈”头痛、新出现的神经功能缺损、发热伴颈项强直，或新发意识混乱。',
+    },
+    variants: {
+      vitals: { hr: [76, 96], rr: [14, 18], sbp: [122, 142], spo2: [97, 100], tempC: [36.5, 37.2], pain: [3, 5] },
+      openings: [
+        { en: 'Tang Sanzang lost patience again and chanted the Tightening Spell, and the golden band clamped down until he was turning somersaults in the dust.', zh: '唐三藏又一次失去耐心，念起了紧箍咒，金箍猛地收紧，疼得他在尘土里直翻筋斗。' },
+        { en: 'He argued with his master once too often, and the Tightening Spell squeezed the golden band until his eyes bulged and he rolled on the ground.', zh: '他又和师父顶嘴，紧箍咒一念，金箍勒得他眼胀头昏、满地打滚。' },
+      ],
+    },
+  },
+  {
+    id: 'laoshan-head-bump',
+    name: 'Wang Qi, apprentice of the Taoist of Laoshan, 30',
+    emoji: '🧱',
+    story: 'Went up Mount Lao to learn magic from a Taoist, chopped firewood for a month, then begged to be taught one spell: walking through walls. The Taoist warned that it only works for a pure heart. Back home he boasted to his wife, ran head-first at the wall and bounced off it. He has an egg-sized lump on his forehead and remembers everything; he did not black out, has not vomited and is walking normally, though his wife is unimpressed.',
+    patient: { ageYears: 30, avpu: 'A', newConfusion: false, hr: 84, rr: 14, sbp: 128, spo2: 99, tempC: 36.7, pain: 3, highRisk: false, needsLifesaving: false, resources: 0 },
+    expectedLevel: 5,
+    teachingPoint: 'A minor head injury with a GCS of 15, no loss of consciousness, no memory loss and no confusion needs no CT by the Canadian CT Head Rule: a cold pack, oral pain relief and written head-injury advice are 0 resources, ESI 5. A CT (1 resource) is needed after loss of consciousness, amnesia or confusion with any high-risk feature: vomiting more than once, age 65 or over, a suspected skull fracture, or a GCS below 15 two hours after the injury. Anyone on blood thinners needs a CT too.',
+    zh: {
+      name: '崂山学道的王七，30 岁',
+      story: '上崂山跟道士学法术，砍了一个多月柴，便求道士教他一招：穿墙术。道士告诫他，回去要心地洁净，否则法术不灵。回到家他向妻子夸口，一头朝墙撞去，被弹了回来。额头鼓起一个鸡蛋大的包，事情经过全都记得；没有昏过去，没有呕吐，走路也正常，只是妻子对他很不以为然。',
+      teachingPoint: '轻度头部外伤，格拉斯哥昏迷评分 15 分，无意识丧失、无遗忘、无意识混乱，按加拿大头部 CT 规则不需要做 CT：冷敷、口服止痛药和书面头部外伤注意事项都不算资源，0 项资源，ESI 5 级。若有意识丧失、遗忘或意识混乱，再加上任何一项高危特征，就需要做 CT（1 项资源）：呕吐不止一次、年龄 65 岁及以上、怀疑颅骨骨折，或伤后 2 小时评分仍低于 15 分。正在服用抗凝药的患者也需要做 CT。',
+    },
+    variants: {
+      vitals: { hr: [74, 96], rr: [12, 16], sbp: [118, 138], spo2: [97, 100], tempC: [36.4, 37.0], pain: [2, 4] },
+      openings: [
+        { en: 'Tired of chopping firewood on Mount Lao, he begged the Taoist to teach him just one spell before he went home: walking through walls.', zh: '在崂山砍柴砍得累了，他求道士在他下山前只教他一招：穿墙术。' },
+        { en: 'He spent a month chopping firewood for a Taoist on Mount Lao, and all he brought home was the spell for walking through walls.', zh: '他在崂山给道士砍了一个多月柴，带回家的只有一招穿墙术。' },
+      ],
+    },
+  },
+  {
+    id: 'yingning-laughter',
+    name: 'Yingning, 16',
+    emoji: '🌸',
+    story: 'Raised in the hills by an old woman, she laughs at flowers, at guests and at everything, and once laughed so hard at her own wedding that she could not finish the bows. Her mother-in-law has brought her in to ask whether something is wrong. Between giggles she answers every question sensibly, and she has laughed like this all her life.',
+    patient: { ageYears: 16, avpu: 'A', newConfusion: false, hr: 82, rr: 16, sbp: 112, spo2: 99, tempC: 36.7, pain: 0, highRisk: false, needsLifesaving: false, resources: 0 },
+    expectedLevel: 5,
+    teachingPoint: 'Lifelong laughter that matches a happy mood, with a sensible conversation and a normal exam, is temperament, not an emergency: 0 resources, ESI 5. Ask about red flags for a medical cause: brief, repeated bouts of laughter without joy, with staring or confusion afterwards (gelastic seizures, which need an EEG and an MRI), new laughing or crying out of keeping with mood after a stroke or head injury (pseudobulbar affect), or a new change in behaviour with headache or fever. Take the family’s worry seriously and arrange follow-up when in doubt.',
+    zh: {
+      name: '婴宁，16 岁',
+      story: '她由一位老妇人在山中养大，见花笑，见客笑，什么都笑，连自己的婚礼上都笑得无法行完拜礼。婆婆带她来问问是不是哪里出了毛病。她在笑声间隙对答如流，而且从小到大一直这样笑。',
+      teachingPoint: '与愉快心境一致、从小就有的爱笑，对答切题、体格检查正常，是性格使然，并非急症：0 项资源，ESI 5 级。要询问提示器质性病因的危险信号：反复短暂发作、并不开心的发笑，伴凝视或发作后意识模糊（痴笑性癫痫，需要做脑电图和头颅磁共振）；卒中或头部外伤后新出现、与情绪不符的强哭强笑（假性延髓情绪）；或伴头痛、发热的新发行为改变。重视家属的担心，拿不准时安排随访。',
+    },
+    variants: {
+      vitals: { hr: [72, 94], rr: [14, 20], sbp: [104, 120], spo2: [98, 100], tempC: [36.4, 37.1] },
+      openings: [
+        { en: 'She met her future husband at the Lantern Festival, laughing, with a sprig of plum blossom in her hand.', zh: '她在元宵节拈着一枝梅花、笑着遇见了未来的丈夫。' },
+        { en: 'A fox spirit’s daughter raised by a ghost mother in the hills, she laughs at everything, even through her own wedding bows.', zh: '她是狐女，由鬼母在山中养大，什么都能让她笑，连婚礼上拜堂都笑个不停。' },
+      ],
+    },
+  },
+
   // ---------------- Storylines (task 21, src/storylines.js) ----------------
   // Pairs of patients from the same incident. Each case is flagged storyline: '<id>' and only ever
   // arrives with its partner, in the order listed in STORYLINES, so a later story may refer to the

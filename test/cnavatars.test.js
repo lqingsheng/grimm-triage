@@ -225,7 +225,7 @@ test('0004 allows exactly the game\'s 24 ids or null, and asserts it', () => {
   assert.deepEqual([...checked.matchAll(/'(\w+)'/g)].map((m) => m[1]), AVATAR_IDS);
 });
 
-test('the service worker precaches the art and is on cache v13', () => {
-  assert.match(sw, /const CACHE_VERSION = 'v13';/);
+test('the service worker precaches the art and is on cache v14', () => {
+  assert.match(sw, /const CACHE_VERSION = 'v14';/);
   assert.match(sw, /'src\/cnavatars\.js',/);
 });

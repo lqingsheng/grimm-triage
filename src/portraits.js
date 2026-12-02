@@ -9,8 +9,16 @@
 //   eyes    - [[x, y], [x, y]] centres of the two eyes, where eyeGlowSvg() draws the red glow
 //   art   - SVG child elements only; portraitSvg() wraps them in the <svg> element
 
+import { CN_AVATARS } from './cnavatars.js';
+
 const INK = '#1d1a22';
 const DUSK = '#3a3246';
+// Shared with the Chinese-monster avatars (src/cnavatars.js), so the Chinese-classic patients match them.
+const GOLD = '#f2c230';
+const SKIN = '#f6dcc8';
+const HAIR = '#3d3150';
+// The avatar art of a Chinese monster, used as the base of the same character's portrait.
+const cnArt = (id) => CN_AVATARS.find((a) => a.id === id).art;
 
 export const PORTRAITS = {
   // ---------------- ESI 1 ----------------
@@ -879,6 +887,113 @@ export const PORTRAITS = {
       <circle cx="53" cy="51" r="3.5" fill="none" stroke="#9aa0a8" stroke-width="1"/>
       <path d="M51 51h4M53 49v4" stroke="${DUSK}" stroke-width="1"/>
       <path d="M58 39l1 2 2 1-2 1-1 2-1-2-2-1 2-1z" fill="#f2c230"/>`,
+  },
+
+  // ---------------- Chinese classics (西游记, 聊斋志异) ----------------
+  // 红孩儿, 白骨精, 聂小倩 and 婴宁 reuse their Profile avatar art (src/cnavatars.js) with the injury
+  // drawn on top, so the patient looks like the avatar. 王生 carries 画皮's painted skin.
+  'huapi-chest-wound': {
+    label: 'Scholar Wang: a pale scholar in a black cap with closed eyes and claw wounds across his chest, beside a painted human skin with a green claw',
+    labelZh: '王生：戴黑色方巾的苍白书生，双眼紧闭，胸前有爪痕，旁边挂着一张画好的人皮和一只青色鬼爪',
+    eyes: [[25.5, 31], [34.5, 31]],
+    art: `<path d="M8 64q2-16 22-18 20 2 22 18z" fill="#4a5a7a"/>
+      <path d="M24 46l6 8 6-8" stroke="#e9e4f0" stroke-width="1.6" fill="none"/>
+      <path d="M21 52l5 11M28 51l3 12M35 51l1 12" stroke="#b3122e" stroke-width="2.6" stroke-linecap="round"/>
+      <ellipse cx="30" cy="31" rx="11" ry="13" fill="#dcd6cf"/>
+      <path d="M19 24q0-12 11-12t11 12z" fill="${INK}"/><rect x="18.5" y="22" width="23" height="4" rx="1" fill="${INK}"/>
+      <path d="M23 31q2.5 1.5 5 0M32 31q2.5 1.5 5 0" stroke="${DUSK}" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+      <ellipse cx="30" cy="38.5" rx="2" ry="1.6" fill="${DUSK}"/>
+      <path d="M45 10q11 0 11 13v24l-3-3-2 5-3-4-3 4z" fill="#f6e2d3"/>
+      <path d="M47 21q2-1.5 4-.5M52 21q2-1 3 .5" stroke="${INK}" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+      <circle cx="47.5" cy="27" r="1.8" fill="#ff9cb4" opacity=".85"/><circle cx="54.5" cy="27" r="1.8" fill="#ff9cb4" opacity=".85"/>
+      <path d="M49.5 31q1.5 1 3 0" stroke="#d9536b" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+      <path d="M50 14l1 1.4 1-1.4-1-1.4z" fill="#d9536b"/>
+      <path d="M57 57l-2-8M53 58l-1-7M60 55l-1-6" stroke="#5fa05a" stroke-width="2.4" stroke-linecap="round"/>`,
+  },
+  'zhubajie-pancreatitis': {
+    label: 'Zhu Bajie: a pink pig-faced monk with big ears, a pained frown and a bead of sweat, next to an empty rice bowl',
+    labelZh: '猪八戒：粉色猪脸、大耳朵的和尚，眉头紧皱，挂着一滴汗珠，旁边放着一只空饭碗',
+    eyes: [[25, 29], [39, 29]],
+    art: `<path d="M10 64q2-16 22-18 20 2 22 18z" fill="#2f2b3a"/>
+      <path d="M22 50h20" stroke="${GOLD}" stroke-width="2" stroke-dasharray="2 2"/>
+      <path d="M16 18L6 38l15-6z" fill="#f2a8b4"/><path d="M48 18l10 20-15-6z" fill="#f2a8b4"/>
+      <circle cx="32" cy="32" r="16" fill="#f7bcc6"/>
+      <path d="M20 24l7 3M44 24l-7 3" stroke="${INK}" stroke-width="2" stroke-linecap="round"/>
+      <circle cx="25" cy="29" r="2" fill="${INK}"/><circle cx="39" cy="29" r="2" fill="${INK}"/>
+      <ellipse cx="32" cy="37" rx="7" ry="5" fill="#f08a9c"/>
+      <ellipse cx="29.5" cy="37" rx="1.4" ry="2" fill="#7a1f2e"/><ellipse cx="34.5" cy="37" rx="1.4" ry="2" fill="#7a1f2e"/>
+      <path d="M26 45q1.5-1.5 3 0t3 0 3 0 3 0" stroke="${INK}" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+      <path d="M48 16q3 4 0 6.5-3-2.5 0-6.5z" fill="#7cc7ff"/>
+      <path d="M44 55h16q-1 7-8 7t-8-7z" fill="#e9e4f0"/><path d="M47 54l-3-6M51 54l2-7" stroke="#c9b48a" stroke-width="1.2"/>`,
+  },
+  'honghaier-inhalation': {
+    label: 'Red Boy: the grinning fire child with two hair tufts and a red bib, his face smudged with soot and a puff of smoke rising from his mouth',
+    labelZh: '红孩儿：扎着两个发髻、系红肚兜的火孩子，脸上蹭满黑灰，嘴边冒出一缕黑烟',
+    eyes: [[27, 37.5], [37, 37.5]],
+    art: `${cnArt('honghaier')}
+      <ellipse cx="22.5" cy="44" rx="3" ry="2" fill="${DUSK}" opacity=".55"/><ellipse cx="41" cy="40.5" rx="2.6" ry="1.8" fill="${DUSK}" opacity=".55"/>
+      <path d="M26.5 46q5.5 3 11 0" stroke="${DUSK}" stroke-width="1.6" fill="none" opacity=".7"/>
+      <g fill="#6a6470" opacity=".9"><circle cx="45" cy="47" r="2.6"/><circle cx="49" cy="43" r="3.4"/><circle cx="54" cy="38" r="4.2"/></g>`,
+  },
+  'baigujing-chest-trauma': {
+    label: 'The White Bone Demon: the skull-faced lady with a black bun and bone hairpin, her skull cracked, behind the Monkey King’s golden staff',
+    labelZh: '白骨精：梳着黑发髻、插着骨簪的骷髅脸女妖，头骨上有裂纹，前面横着孙悟空的金箍棒',
+    eyes: [[26.5, 36], [37.5, 36]],
+    art: `${cnArt('baigujing')}
+      <path d="M40 22l-3 5 3 3-2 4M24 25l2 4-3 3" stroke="${DUSK}" stroke-width="1.3" fill="none" stroke-linecap="round"/>
+      <path d="M4 58L60 30" stroke="${GOLD}" stroke-width="4" stroke-linecap="round"/>
+      <path d="M4 58l6-3M54 33l6-3" stroke="#d22d3a" stroke-width="4.4"/>`,
+  },
+  'niexiaoqian-hypothermia': {
+    label: 'Nie Xiaoqian: the gentle ghost girl with long black hair and a white robe, blue with cold, shivering under falling snowflakes',
+    labelZh: '聂小倩：长发白衣、神情温柔的女鬼，冻得脸色发青，在飘落的雪花中瑟瑟发抖',
+    eyes: [[28, 32], [36, 32]],
+    art: `${cnArt('niexiaoqian')}
+      <circle cx="32" cy="31" r="11" fill="#8fc8ff" opacity=".28"/>
+      <path d="M13 28l-3 2 3 2-3 2M51 28l3 2-3 2 3 2" stroke="#bfe6ff" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+      <g stroke="#e8fbff" stroke-width="1.1" stroke-linecap="round"><path d="M52 8v6M49 11h6M50 9l4 4M54 9l-4 4"/><path d="M8 46v5M5.5 48.5h5"/><path d="M56 52v5M53.5 54.5h5"/></g>`,
+  },
+  'wukong-headband': {
+    label: 'Sun Wukong: a brown-furred monkey with golden eyes and a gold band tight around his head, a small cut under the band and his needle-sized staff',
+    labelZh: '孙悟空：棕毛金睛的猴子，头上的金箍勒得紧紧的，箍下有一道小伤口，旁边是绣花针大小的金箍棒',
+    eyes: [[26, 33], [38, 33]],
+    art: `<circle cx="12" cy="34" r="6" fill="#e9b48a"/><circle cx="52" cy="34" r="6" fill="#e9b48a"/>
+      <circle cx="32" cy="33" r="19" fill="#9a6a3a"/>
+      <path d="M32 26q-5-5-11-1-4 5-1 13 2 12 12 14 10-2 12-14 3-8-1-13-6-4-11 1z" fill="#f0c9a0"/>
+      <path d="M14 23q18-9 36 0" stroke="${GOLD}" stroke-width="4" fill="none" stroke-linecap="round"/>
+      <path d="M22 18.5l-1 3M42 18.5l1 3" stroke="#b8860b" stroke-width="1"/>
+      <path d="M21 28l6 2M43 28l-6 2" stroke="${INK}" stroke-width="1.8" stroke-linecap="round"/>
+      <circle cx="26" cy="33" r="3" fill="${GOLD}"/><circle cx="38" cy="33" r="3" fill="${GOLD}"/>
+      <circle cx="26" cy="33" r="1.3" fill="${INK}"/><circle cx="38" cy="33" r="1.3" fill="${INK}"/>
+      <path d="M30 39l2 1.5 2-1.5" stroke="${DUSK}" stroke-width="1.4" fill="none"/>
+      <path d="M26 45q6-4 12 0" stroke="${INK}" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+      <path d="M36 21l3 2" stroke="#b3122e" stroke-width="1.6" stroke-linecap="round"/><path d="M39 24.5q1.4 2 0 3-1.4-1 0-3z" fill="#b3122e"/>
+      <path d="M50 4l8 16" stroke="#c8902a" stroke-width="1.6" stroke-linecap="round"/>
+      <path d="M6 14l4 2M8 8l3 4M58 26l-3 1" stroke="${GOLD}" stroke-width="1.4" stroke-linecap="round"/>`,
+  },
+  'laoshan-head-bump': {
+    label: 'Wang Qi: a dazed man in a blue Taoist robe with a topknot and an egg-sized lump on his forehead, next to a brick wall',
+    labelZh: '王七：穿蓝色道袍、头挽发髻、额头鼓起鸡蛋大包、一脸发懵的男子，旁边是一堵砖墙',
+    eyes: [[32, 35], [41, 35]],
+    art: `<rect x="0" y="4" width="14" height="60" fill="#8a5a46"/>
+      <path d="M0 14h14M0 24h14M0 34h14M0 44h14M0 54h14M7 4v10M3 14v10M10 24v10M3 34v10M10 44v10M5 54v10" stroke="#5a3f33" stroke-width="1"/>
+      <path d="M18 64q2-15 18-17 16 2 18 17z" fill="#5a6f8a"/>
+      <path d="M30 47l6 8 6-8" stroke="#e9e4f0" stroke-width="1.6" fill="none"/>
+      <circle cx="36" cy="34" r="13" fill="${SKIN}"/>
+      <circle cx="37" cy="17" r="5" fill="${HAIR}"/><path d="M31 16h12" stroke="${GOLD}" stroke-width="1.6" stroke-linecap="round"/>
+      <path d="M23 32q1-12 13-12t13 12q-5-6-13-6t-13 6z" fill="${HAIR}"/>
+      <ellipse cx="28" cy="27.5" rx="5" ry="4" fill="#e89a8a"/><path d="M26 26q2-1.5 4 0" stroke="#fff" stroke-width="1" fill="none" opacity=".7"/>
+      <path d="M30 35a2 2 0 1 1 2 2M39 35a2 2 0 1 1 2 2" stroke="${INK}" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+      <path d="M33 42q3 1.5 6 0" stroke="${INK}" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+      <path d="M22 9l1 2 2 1-2 1-1 2-1-2-2-1 2-1zM31 5l.8 1.6 1.6.8-1.6.8-.8 1.6-.8-1.6-1.6-.8 1.6-.8zM50 9l1 2 2 1-2 1-1 2-1-2-2-1 2-1z" fill="${GOLD}"/>`,
+  },
+  'yingning-laughter': {
+    label: 'Yingning: the laughing girl with smiling eyes and a pink blossom in her hair, with little lines of laughter around her',
+    labelZh: '婴宁：笑眯了眼、发间插着粉色花朵的少女，身边飘着一道道笑纹',
+    eyes: [[27, 37], [37, 37]],
+    art: `${cnArt('yingning')}
+      <path d="M10 34q-3 4 0 8M6 32q-4 6 0 12M54 46q3 4 0 8M58 44q4 6 0 12" stroke="#ff9cc0" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+      <path d="M21 40q-1 2.5 1 3.5" stroke="#8fe3ff" stroke-width="1.4" fill="none" stroke-linecap="round"/>`,
   },
 };
 

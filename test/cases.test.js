@@ -9,15 +9,16 @@ import { RANGED_VITALS, INTEGER_VITALS, splitOpening } from '../src/night.js';
 const LEVELS = [1, 2, 3, 4, 5];
 
 // Regular cases (drawn on their own): 12 per level, plus Poe the Raven, moved from ESI 3 to ESI 2
-// after clinical review. Storyline cases (task 21) only arrive in pairs and are counted apart.
-const PER_LEVEL_COUNT = { 1: 12, 2: 13, 3: 12, 4: 12, 5: 12 };
+// after clinical review, plus the 8 Chinese-classic patients (ESI 1 x1, 2 x3, 3 x1, 4 x1, 5 x2).
+// Storyline cases (task 21) only arrive in pairs and are counted apart.
+const PER_LEVEL_COUNT = { 1: 13, 2: 16, 3: 13, 4: 13, 5: 14 };
 const STORYLINE_PER_LEVEL = { 1: 3, 2: 3, 3: 0, 4: 2, 5: 2 };
 
-test('71 cases: 61 regular with the reviewed level spread (at least 12 per ESI level) and 10 storyline cases, unique ids', () => {
-  assert.equal(CASES.length, 71);
+test('79 cases: 69 regular with the reviewed level spread (at least 12 per ESI level) and 10 storyline cases, unique ids', () => {
+  assert.equal(CASES.length, 79);
   assert.equal(new Set(CASES.map((c) => c.id)).size, CASES.length);
   const regular = CASES.filter((c) => !c.storyline);
-  assert.equal(regular.length, 61);
+  assert.equal(regular.length, 69);
   for (const l of LEVELS) {
     assert.equal(regular.filter((c) => c.expectedLevel === l).length, PER_LEVEL_COUNT[l], `level ${l}`);
     assert.equal(CASES.filter((c) => c.storyline && c.expectedLevel === l).length, STORYLINE_PER_LEVEL[l], `storyline level ${l}`);
@@ -162,4 +163,72 @@ test('every vital combination a case can draw gives its expectedLevel (boundary 
     walk(0, { ...c.patient });
   }
   assert.ok(checked > 60 * 32, `only ${checked} combinations checked`);
+});
+
+// ---- Chinese-classic patients: 西游记 Journey to the West and 聊斋志异 Strange Tales ----
+const CHINESE_CLASSICS = {
+  'huapi-chest-wound': { level: 1, book: 'liaozhai', zh: '王生' },
+  'zhubajie-pancreatitis': { level: 2, book: 'xiyouji', zh: '猪八戒' },
+  'honghaier-inhalation': { level: 2, book: 'xiyouji', zh: '红孩儿' },
+  'baigujing-chest-trauma': { level: 2, book: 'xiyouji', zh: '白骨精' },
+  'niexiaoqian-hypothermia': { level: 3, book: 'liaozhai', zh: '聂小倩' },
+  'wukong-headband': { level: 4, book: 'xiyouji', zh: '孙悟空' },
+  'laoshan-head-bump': { level: 5, book: 'liaozhai', zh: '王七' },
+  'yingning-laughter': { level: 5, book: 'liaozhai', zh: '婴宁' },
+};
+const classic = (id) => CASES.find((c) => c.id === id);
+
+test('8 Chinese-classic patients, 4 from each book, in the regular pool', () => {
+  const books = Object.values(CHINESE_CLASSICS).map((x) => x.book);
+  assert.equal(books.filter((b) => b === 'xiyouji').length, 4);
+  assert.equal(books.filter((b) => b === 'liaozhai').length, 4);
+  for (const [id, { zh }] of Object.entries(CHINESE_CLASSICS)) {
+    const c = classic(id);
+    assert.ok(c, `${id}: missing`);
+    assert.equal(c.storyline, undefined, `${id}: must be drawn on its own like any regular case`);
+    assert.ok(c.zh.name.includes(zh), `${id}: Chinese name should name ${zh}`);
+  }
+});
+
+test('each Chinese-classic patient declares the level the engine computes, for its typical and every drawable vital value', () => {
+  for (const [id, { level }] of Object.entries(CHINESE_CLASSICS)) {
+    const c = classic(id);
+    assert.equal(c.expectedLevel, level, `${id}: declared ESI`);
+    assert.equal(triage(c.patient).level, c.expectedLevel, `${id}: engine ESI for the typical values`);
+    // Both ends of every range together (the boundary grid above covers the cut-offs in between).
+    for (const end of [0, 1]) {
+      const p = { ...c.patient };
+      for (const [k, range] of Object.entries(c.variants.vitals)) p[k] = range[end];
+      assert.equal(triage(p).level, c.expectedLevel, `${id}: engine ESI at the ${end ? 'high' : 'low'} end of the ranges`);
+    }
+  }
+});
+
+test('Chinese-classic patients cover ESI 1 to 5, and each fires the rule its teaching point names', () => {
+  const levels = new Set(Object.values(CHINESE_CLASSICS).map((x) => x.level));
+  assert.deepEqual([...levels].sort(), [1, 2, 3, 4, 5]);
+  const reasons = (id) => triage(classic(id).patient).reasons.join('; ');
+  assert.match(reasons('huapi-chest-wound'), /unresponsive/);
+  assert.match(reasons('zhubajie-pancreatitis'), /severe pain/);
+  assert.match(reasons('honghaier-inhalation'), /high-risk complaint/);
+  assert.match(reasons('baigujing-chest-trauma'), /severe pain/);
+  assert.match(reasons('niexiaoqian-hypothermia'), /2 resources expected/);
+  assert.equal(triage(classic('niexiaoqian-hypothermia').patient).dangerZone, false);
+  assert.match(reasons('wukong-headband'), /1 resource expected/);
+  assert.match(reasons('laoshan-head-bump'), /no resources expected/);
+  assert.match(reasons('yingning-laughter'), /no resources expected/);
+  for (const id of Object.keys(CHINESE_CLASSICS)) {
+    const c = classic(id);
+    assert.match(c.teachingPoint, new RegExp(`ESI ${c.expectedLevel}`), `${id}: teaching point names its level`);
+  }
+});
+
+test('Chinese-classic vitals tell the story: pediatric Red Boy, hypothermic Nie Xiaoqian, shocked Scholar Wang', () => {
+  const red = classic('honghaier-inhalation');
+  assert.ok(red.patient.ageYears <= 8, 'Red Boy uses pediatric thresholds');
+  assert.ok(red.variants.vitals.hr[1] <= 140 && red.variants.vitals.rr[1] <= 30, 'Red Boy is high risk with vitals outside the danger zone');
+  const nie = classic('niexiaoqian-hypothermia');
+  assert.ok(nie.variants.vitals.tempC[0] >= 32 && nie.variants.vitals.tempC[1] < 35, 'mild hypothermia in every variant');
+  const wang = classic('huapi-chest-wound');
+  assert.ok(wang.variants.vitals.hr[0] > wang.variants.vitals.sbp[1], 'shock index above 1 in every variant');
 });
