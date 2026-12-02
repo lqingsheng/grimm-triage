@@ -184,6 +184,8 @@ footer { color: var(--muted); font-size: .85rem; text-align: center; }
 .account-dialog input { width: 100%; }
 .provider-list { display: grid; gap: .5rem; margin: .75rem 0; }
 .provider { min-height: 44px; text-align: left; }
+.email-form { display: grid; gap: .4rem; margin: .5rem 0 .75rem; }
+.email-form button { justify-self: start; min-height: 44px; }
 .account-note { color: var(--muted); font-size: .9rem; margin: .4rem 0; }
 .account-msg { margin: .5rem 0; padding: .4rem .6rem; border: 1px solid var(--ecto); border-radius: 8px; color: var(--ink); }
 .account-msg.error { border-color: var(--pumpkin); border-left-width: 4px; }

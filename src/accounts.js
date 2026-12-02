@@ -175,7 +175,7 @@ export function createAccountService({ config, fetch: fetchImpl, storage = globa
   if (!config?.enabled) {
     const off = async () => null;
     return {
-      enabled: false, state, signedIn: false, session: null, init: off, signIn: off, signOut: off, saveNight: off,
+      enabled: false, state, signedIn: false, session: null, init: off, signIn: off, requestEmailCode: off, verifyEmailCode: off, signOut: off, saveNight: off,
       flushQueue: off, progress: off, leaderboard: off, rename: off, deleteAccount: off, refresh: off, refreshDelay: () => null,
     };
   }
@@ -261,6 +261,21 @@ export function createAccountService({ config, fetch: fetchImpl, storage = globa
     // The authorize URL for a provider; the caller navigates to it.
     signIn(provider, href) {
       return client.beginSignIn(provider, href);
+    },
+
+    requestEmailCode: (email) => client.requestEmailCode(email),
+
+    // Verify the emailed code, then load or create the profile and send queued results, like init().
+    async verifyEmailCode(email, code, lang = 'en') {
+      const signIn = await client.verifyEmailCode(email, code);
+      if (!client.session || signIn.error) return { signedIn: false, signIn, flushed: null };
+      if ((await loadProfile(lang)) === 'ok') {
+        state.status = 'signed-in';
+        return { signedIn: true, signIn, flushed: await flushQueue() };
+      }
+      state.profile = cachedName() ? { displayName: cachedName() } : null;
+      state.status = 'offline';
+      return { signedIn: service.signedIn, signIn, flushed: null };
     },
 
     async signOut() {

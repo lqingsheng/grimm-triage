@@ -20,8 +20,26 @@ export function accountButtonHtml(tr, { session = false, name = null } = {}) {
 const closeButton = (tr) => `<button type="button" class="ghost dialog-close" data-account="close">${tr('account.close')}</button>`;
 const message = (text, kind = 'info') => (text ? `<p class="account-msg ${kind}" role="${kind === 'error' ? 'alert' : 'status'}">${text}</p>` : '');
 
-// Sign-in dialog: Google and GitHub only.
-export function signInDialogHtml(tr, { error = null, note = '' } = {}) {
+// Sign-in dialog: Google, GitHub, and an emailed one-time code (step 'email' asks for the address,
+// step 'code' for the code). The address is only echoed back to the player who typed it.
+export function signInDialogHtml(tr, { error = null, note = '', emailStep = 'email', email = '', emailError = null, busy = false } = {}) {
+  const dis = busy ? ' disabled' : '';
+  const emailMsg = emailError ? message(tr(`account.emailError.${emailError}`), 'error') : '';
+  const emailForm = emailStep === 'code'
+    ? `<form class="email-form" data-account="email-code" novalidate>
+        <p class="account-note" role="status">${tr('account.codeSent', { email: escapeHtml(email) })}</p>
+        <label><span>${tr('account.codeLabel')}</span>
+          <input name="code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="10" pattern="[0-9]*" required></label>
+        ${emailMsg}
+        <button type="submit"${dis}>${tr('account.codeVerify')}</button>
+        <button type="button" class="ghost" data-account="email-back"${dis}>${tr('account.codeBack')}</button>
+      </form>`
+    : `<form class="email-form" data-account="email-start" novalidate>
+        <label><span>${tr('account.emailLabel')}</span>
+          <input name="email" type="email" inputmode="email" autocomplete="email" maxlength="254" value="${escapeHtml(email)}" spellcheck="false" required></label>
+        ${emailMsg}
+        <button type="submit" class="provider"${dis}>${tr('account.emailSend')}</button>
+      </form>`;
   return `<h2 id="${DIALOG_TITLE_ID}">${tr('account.signInTitle')}</h2>
     ${message(note)}
     <p>${tr('account.signInWhy')}</p>
@@ -31,6 +49,8 @@ export function signInDialogHtml(tr, { error = null, note = '' } = {}) {
       <button type="button" class="provider" data-provider="github">${tr('account.github')}</button>
     </div>
     <p class="account-note">${tr('account.redirectNote')}</p>
+    <h3>${tr('account.emailTitle')}</h3>
+    ${emailForm}
     <p class="account-note">${tr('account.privacy')}</p>
     ${closeButton(tr)}`;
 }

@@ -22,6 +22,13 @@
 export const SESSION_KEY = 'grimm-triage-session';
 export const PKCE_KEY = 'grimm-triage-pkce';
 export const PROVIDERS = ['google', 'github'];
+// Email one-time code sign-in (no redirect): works where Google and GitHub are unreachable.
+export const EMAIL_PROVIDER = 'email';
+export const SESSION_PROVIDERS = [...PROVIDERS, EMAIL_PROVIDER];
+export const EMAIL_RE = /^[^\s@]{1,64}@[^\s@]{1,190}\.[^\s@]{2,}$/;
+export const normalizeEmail = (v) => String(v ?? '').trim().toLowerCase();
+export const validEmail = (v) => EMAIL_RE.test(normalizeEmail(v)) && normalizeEmail(v).length <= 254;
+export const validCode = (v) => /^\d{6,10}$/.test(String(v ?? '').replace(/\s+/g, ''));
 // Refresh the access token this many seconds before it expires.
 export const REFRESH_MARGIN_S = 60;
 // A pending sign-in (verifier) older than this is ignored.
@@ -98,7 +105,7 @@ export function parseSession(json, nowMs, provider = null) {
   let expiresAt = Number.isFinite(at) ? at : Number.isFinite(inS) ? Math.floor(nowMs / 1000) + inS : NaN;
   if (!Number.isFinite(expiresAt)) return null;
   expiresAt = Math.floor(expiresAt);
-  const p = PROVIDERS.includes(provider) ? provider : PROVIDERS.includes(json.provider) ? json.provider : null;
+  const p = SESSION_PROVIDERS.includes(provider) ? provider : SESSION_PROVIDERS.includes(json.provider) ? json.provider : null;
   return { access_token: access, refresh_token: refresh, expires_at: expiresAt, user_id: userId, provider: p };
 }
 
@@ -205,6 +212,33 @@ export function createClient({ config, fetch: fetchImpl = globalThis.fetch?.bind
       if (!next) return { error: res.status === 0 ? 'offline' : 'exchange_failed' };
       saveSession(next);
       return { provider: next.provider };
+    },
+
+    // Email code sign-in, step 1: ask Supabase to email a one-time code (creates the user on first
+    // use). { ok } or { ok: false, error: 'invalid_email' | 'rate_limited' | 'offline' | 'send_failed' }.
+    async requestEmailCode(email) {
+      if (!validEmail(email)) return { ok: false, error: 'invalid_email' };
+      const res = await send(`${config.url}/auth/v1/otp`, {
+        method: 'POST', body: { email: normalizeEmail(email), create_user: true }, useSession: false,
+      });
+      if (res.ok) return { ok: true };
+      if (res.status === 0) return { ok: false, error: 'offline' };
+      if (res.status === 429) return { ok: false, error: 'rate_limited' };
+      return { ok: false, error: 'send_failed' };
+    },
+
+    // Email code sign-in, step 2: exchange the code for a session.
+    // { provider: 'email' } or { error: 'invalid_code' | 'offline' | 'verify_failed' }.
+    async verifyEmailCode(email, code) {
+      const token = String(code ?? '').replace(/\s+/g, '');
+      if (!validEmail(email) || !validCode(token)) return { error: 'invalid_code' };
+      const res = await send(`${config.url}/auth/v1/verify`, {
+        method: 'POST', body: { type: 'email', email: normalizeEmail(email), token }, useSession: false,
+      });
+      const next = res.ok ? parseSession(res.data, now(), EMAIL_PROVIDER) : null;
+      if (!next) return { error: res.status === 0 ? 'offline' : [400, 401, 403, 422].includes(res.status) ? 'invalid_code' : 'verify_failed' };
+      saveSession(next);
+      return { provider: EMAIL_PROVIDER };
     },
 
     refresh,

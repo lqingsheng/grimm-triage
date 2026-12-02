@@ -589,8 +589,12 @@ test('dialogs, buttons and the save line render in both languages without raw ke
     ];
     for (const p of parts) assert.deepEqual(renderedKeys(p), [], `${lang}: ${p.slice(0, 80)}`);
     const signIn = signInDialogHtml(tr);
-    assert.deepEqual([...signIn.matchAll(/data-provider="(\w+)"/g)].map((m) => m[1]), ['google', 'github'], 'Google and GitHub only');
-    assert.doesNotMatch(signIn, /apple|password|email"/i);
+    assert.deepEqual([...signIn.matchAll(/data-provider="(\w+)"/g)].map((m) => m[1]), ['google', 'github'], 'Google and GitHub OAuth buttons');
+    assert.match(signIn, /data-account="email-start"/, 'email code form');
+    assert.match(signInDialogHtml(tr, { emailStep: 'code', email: 'a<b>@x.com' }), /data-account="email-code"/);
+    assert.doesNotMatch(signInDialogHtml(tr, { emailStep: 'code', email: 'a<b>@x.com' }), /a<b>/, 'email is escaped');
+    for (const k of ['invalid_email', 'rate_limited', 'send_failed', 'offline', 'invalid_code', 'verify_failed']) assert.deepEqual(renderedKeys(signInDialogHtml(tr, { emailError: k })), []);
+    assert.doesNotMatch(signIn, /apple|password/i);
     for (const [tag] of parts.join('').matchAll(/<button\b[^>]*>/g)) assert.match(tag, /type="(button|submit)"/, tag);
     assert.doesNotMatch(accountButtonHtml(tr, { session: true, name: 'A<b>' }), /<b>/);
   }
@@ -739,4 +743,29 @@ test('the migration\'s functions: fixed search_path, delete_account only deletes
   assert.match(sql, /create index if not exists results_user_score_idx on public\.results \(user_id, score desc\);/);
   assert.match(sql, /before insert on public\.results/);
   assert.match(sql, /assert public\.valid_display_name\('夜班护士 4821'\)/, 'self-test for Chinese names');
+});
+
+test('email code sign-in: request and verify against Supabase Auth', async () => {
+  const calls = [];
+  const fetchImpl = async (url, init) => {
+    calls.push({ url, body: init.body ? JSON.parse(init.body) : null });
+    if (url.endsWith('/auth/v1/otp')) return { ok: true, status: 200, text: async () => '{}' };
+    if (url.endsWith('/auth/v1/verify')) {
+      const b = JSON.parse(init.body);
+      if (b.token !== '123456') return { ok: false, status: 403, text: async () => '{"error":"otp_expired"}' };
+      return { ok: true, status: 200, text: async () => JSON.stringify({ access_token: 'a', refresh_token: 'r', expires_in: 3600, user: { id: USER, email: 'x@y.com' } }) };
+    }
+    return { ok: false, status: 500, text: async () => '' };
+  };
+  const client = createClient({ config: CONFIG, fetch: fetchImpl, storage: memoryStorage(), now: () => NOW });
+  assert.deepEqual(await client.requestEmailCode('not-an-email'), { ok: false, error: 'invalid_email' });
+  assert.equal(calls.length, 0);
+  assert.deepEqual(await client.requestEmailCode('  Nurse@Example.COM '), { ok: true });
+  assert.deepEqual(calls[0].body, { email: 'nurse@example.com', create_user: true });
+  assert.deepEqual(await client.verifyEmailCode('nurse@example.com', '000000'), { error: 'invalid_code' });
+  assert.equal(client.session, null);
+  assert.deepEqual(await client.verifyEmailCode('nurse@example.com', '123 456'), { provider: 'email' });
+  assert.deepEqual(calls.at(-1).body, { type: 'email', email: 'nurse@example.com', token: '123456' });
+  assert.equal(client.session.provider, 'email');
+  assert.doesNotMatch(JSON.stringify(client.session), /x@y\.com/, 'email never stored');
 });

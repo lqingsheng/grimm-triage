@@ -333,8 +333,8 @@ export const STRINGS = {
 
   // ---- optional accounts (task 22, src/accountview.js). Hidden when src/config.js is empty. ----
   'footer.accounts': {
-    en: 'Signing in is optional. The game stores only your display name and game results; Supabase Auth keeps the sign-in record from Google or GitHub (account id, email address, name), which the game never shows or shares.',
-    'zh-CN': '登录是可选的。游戏只保存你的显示名称和游戏成绩；Supabase 登录服务保存来自 Google 或 GitHub 的登录记录（账户编号、电子邮箱、姓名），游戏从不显示或分享这些信息。',
+    en: 'Signing in is optional. The game stores only your display name and game results; Supabase Auth keeps the sign-in record from Google, GitHub or your email code (account id, email address, name), which the game never shows or shares.',
+    'zh-CN': '登录是可选的。游戏只保存你的显示名称和游戏成绩；Supabase 登录服务保存来自 Google、GitHub 或邮箱验证码的登录记录（账户编号、电子邮箱、姓名），游戏从不显示或分享这些信息。',
   },
   'nav.progress': { en: 'Progress', 'zh-CN': '我的进度' },
   'nav.board': { en: 'Leaderboard', 'zh-CN': '排行榜' },
@@ -360,6 +360,19 @@ export const STRINGS = {
     en: 'The game stores your display name and your night results (score and counts, never the cases). Your email address is never shown.',
     'zh-CN': '游戏会保存你的显示名称和夜班成绩（得分和各项计数，从不保存病例）。你的电子邮箱从不显示。',
   },
+  'account.emailTitle': { en: 'Or sign in with an email code', 'zh-CN': '或用邮箱验证码登录' },
+  'account.emailLabel': { en: 'Email address', 'zh-CN': '电子邮箱' },
+  'account.emailSend': { en: 'Email me a code', 'zh-CN': '发送验证码' },
+  'account.codeSent': { en: 'We sent a code to {email}. It may take a minute; check your spam folder too.', 'zh-CN': '验证码已发送到 {email}。可能要等一分钟，也请看看垃圾邮件。' },
+  'account.codeLabel': { en: 'Code from the email', 'zh-CN': '邮件里的验证码' },
+  'account.codeVerify': { en: 'Sign in', 'zh-CN': '登录' },
+  'account.codeBack': { en: 'Use another email', 'zh-CN': '换一个邮箱' },
+  'account.emailError.invalid_email': { en: 'Enter a valid email address.', 'zh-CN': '请输入有效的电子邮箱。' },
+  'account.emailError.rate_limited': { en: 'Too many codes requested. Please wait a few minutes.', 'zh-CN': '请求太频繁，请过几分钟再试。' },
+  'account.emailError.send_failed': { en: 'The code could not be sent. Please try again later.', 'zh-CN': '验证码发送失败，请稍后再试。' },
+  'account.emailError.offline': { en: 'No connection. Check your network and try again.', 'zh-CN': '网络未连接，请检查后重试。' },
+  'account.emailError.invalid_code': { en: 'That code is wrong or expired.', 'zh-CN': '验证码错误或已过期。' },
+  'account.emailError.verify_failed': { en: 'Sign-in did not finish. Please try again.', 'zh-CN': '登录未完成，请重试。' },
   'account.signInError': { en: 'Sign-in did not finish. Please try again.', 'zh-CN': '登录未完成，请重试。' },
   'account.signedInAs': { en: 'Signed in as {name}', 'zh-CN': '已登录：{name}' },
   'account.offline': {

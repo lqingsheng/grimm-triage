@@ -20,7 +20,7 @@ export const EVENTS = {
   'desk-submit': { key: 'level', valid: (v) => typeof v === 'string' && /^[1-5]P?$/.test(v) },
   'lang-switch': { key: 'lang', valid: (v) => LANGS.includes(v) },
   // Optional accounts (task 22): only which provider was used. Never a user id, name or email.
-  'sign-in': { key: 'provider', valid: (v) => v === 'google' || v === 'github' },
+  'sign-in': { key: 'provider', valid: (v) => v === 'google' || v === 'github' || v === 'email' },
 };
 
 // Triage Desk level as sent: "2", or "2P" when the result is provisional (missing vitals).

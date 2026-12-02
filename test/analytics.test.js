@@ -111,7 +111,6 @@ test('unknown events and invalid values are not sent at all', () => {
     ['lang-switch', { lang: 'fr' }],
     ['lang-switch', { lang: 'zh-CN; age=45' }],
     ['sign-in', { provider: 'apple' }],
-    ['sign-in', { provider: 'email' }],
     ['sign-in', { provider: 'b6a7c3f0-1234-4cde-9abc-0123456789ab' }],
     ['sign-in', { provider: 'Night Nurse 4821' }],
     ['sign-in', {}],

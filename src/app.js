@@ -548,6 +548,11 @@ function scheduleRefresh() {
   }, Math.min(delay, 2 ** 31 - 1));
 }
 
+// The one place the sign-in event is sent (OAuth redirect or email code).
+function trackSignIn(res) {
+  track('sign-in', { provider: res.signIn.provider });
+}
+
 async function mountAccounts() {
   document.querySelectorAll('[data-account-feature]').forEach((el) => { el.hidden = el.id === 'accountNotice'; });
   renderAccountButton();
@@ -555,7 +560,7 @@ async function mountAccounts() {
   if (res?.signIn) {
     // Remove ?code= (or the error) from the address bar and history.
     history.replaceState(history.state, '', redirectTarget(location.href));
-    if (res.signIn.provider) track('sign-in', { provider: res.signIn.provider });
+    if (res.signIn.provider) trackSignIn(res);
     else if (res.signIn.error !== 'no_pending_sign_in') openDialog({ view: 'sign-in', error: true });
   }
   if (res?.flushed?.dropped) notice(tr('account.dropped', { count: res.flushed.dropped }));
@@ -594,6 +599,10 @@ $('#accountDialog').addEventListener('click', async (e) => {
   }
   const action = e.target.closest('button[data-account]')?.dataset.account;
   if (action === 'close') d.close();
+  if (action === 'email-back') {
+    openDialog({ view: 'sign-in', email: dialog?.email ?? '' });
+    d.querySelector('input[name="email"]')?.focus();
+  }
   if (action === 'sign-out') {
     await accounts.signOut();
     d.close();
@@ -612,6 +621,35 @@ $('#accountDialog').addEventListener('click', async (e) => {
       openDialog({ view: 'account', note: tr('account.deleteFailed'), noteKind: 'error' });
     }
   }
+});
+
+// Email code sign-in: the address and step live in `dialog`; nothing is stored.
+$('#accountDialog').addEventListener('submit', async (e) => {
+  const start = e.target.closest('form[data-account="email-start"]');
+  const verify = e.target.closest('form[data-account="email-code"]');
+  if (!start && !verify) return;
+  e.preventDefault();
+  if (start) {
+    const email = String(new FormData(start).get('email') ?? '').trim();
+    openDialog({ view: 'sign-in', email, busy: true });
+    const r = await accounts.requestEmailCode(email);
+    openDialog(r?.ok ? { view: 'sign-in', emailStep: 'code', email } : { view: 'sign-in', email, emailError: r?.error ?? 'send_failed' });
+    $('#accountDialog input[name="' + (r?.ok ? 'code' : 'email') + '"]')?.focus();
+    return;
+  }
+  const email = dialog?.email ?? '';
+  const code = String(new FormData(verify).get('code') ?? '');
+  openDialog({ view: 'sign-in', emailStep: 'code', email, busy: true });
+  const res = await accounts.verifyEmailCode(email, code, lang);
+  if (res?.signIn?.provider) {
+    trackSignIn(res);
+    if (res.flushed?.dropped) notice(tr('account.dropped', { count: res.flushed.dropped }));
+    openDialog({ view: 'account' });
+    afterAccountChange();
+    return;
+  }
+  openDialog({ view: 'sign-in', emailStep: 'code', email, emailError: res?.signIn?.error ?? 'verify_failed' });
+  $('#accountDialog input[name="code"]')?.focus();
 });
 
 $('#accountDialog').addEventListener('submit', async (e) => {
