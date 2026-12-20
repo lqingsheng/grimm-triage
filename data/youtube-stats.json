@@ -1,7 +1,7 @@
 {
   "videoId": "-ohBaZVDCfU",
   "url": "https://www.youtube.com/watch?v=-ohBaZVDCfU",
-  "updated": "2026-12-20T12:25:39Z",
+  "updated": "2026-12-20T19:21:49Z",
   "points": [
     {
       "t": "2026-11-26T23:36:37Z",
@@ -305,6 +305,12 @@
     },
     {
       "t": "2026-12-20T12:25:39Z",
+      "views": 3,
+      "likes": 0,
+      "comments": 0
+    },
+    {
+      "t": "2026-12-20T19:21:49Z",
       "views": 3,
       "likes": 0,
       "comments": 0
